@@ -210,6 +210,16 @@ header h1{font-variant:small-caps;letter-spacing:.08em;text-shadow:0 0 35px #dca
 #momentArt.film-active #filmPlayer{height:auto}
 .chapter-film,.final-film{margin:0 0 14px}
 #storyMoment .moment-card{max-height:94dvh;overflow:auto}
+
+/* Realistic full-bleed scenes, cards and relic thumbnails */
+.scene .quest-scene-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:8;display:block;border-radius:inherit}
+.scene:has(.quest-scene-photo) .scene-symbol{visibility:hidden}
+.deck-art{position:relative}
+.deck-art .quest-card-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;display:block}
+.relic .quest-relic-photo{width:32px;height:32px;object-fit:cover;border:1px solid #c9a15d;border-radius:3px}
+.relic:has(.quest-relic-photo) svg{display:none}
+.photo-cast .cast-card svg{display:none}
+.photo-cast .cast-card{padding:6px 9px;min-height:0}
 </style></head><body><main><header><small>DRAGON MASTERS • CLASS III</small><h1>The Ember Quest</h1><div>Power of the Fire Dragon • Cinematic Card Edition</div></header><section id="questAudio" aria-label="Game audio"><button type="button" id="musicToggle" aria-pressed="false">♫ Enable music</button><button type="button" id="fxToggle" aria-pressed="true">Effects: on</button><label for="questVolume">Volume <input id="questVolume" type="range" min="0" max="100" value="25"></label><small id="audioMood" role="status">Sound starts when you begin.</small></section><div class="stats" id="stats"></div><div class="inventory" id="inventory"></div><div class="progress" id="progress"></div><section class="panel" id="panel"><div class="scene" id="art" aria-hidden="true">🏰</div><div class="tag" id="tag">Your adventure begins</div><h2 id="title" tabindex="-1">Become a Dragon Master</h2><div id="story"><p>A dark shadow has fallen over the castle. Drake, Rori and their dragons need your help. Every choice matters! Shadow magic restores energy, but its price may change your ending. Discuss each choice with your partner.</p><label for="name">Your Dragon Master name or team name</label><input id="name" maxlength="40" placeholder="Team Firewing"></div><div id="filmTools"><button type="button" id="playChapter">▶ Watch chapter</button><small>Animated story • English captions</small></div><div id="castStrip" aria-label="Characters in this scene"></div><div id="feedback" role="status"></div><div id="choices"><button onclick="start()">Begin the quest ⚔</button></div></section><footer>Original classroom adventure inspired by Dragon Masters • No account needed</footer></main><div id="storyMoment" hidden role="dialog" aria-modal="true" aria-labelledby="momentTitle"><div class="moment-card" id="momentCard"><div class="moment-art" id="momentArt" aria-hidden="true"></div><div class="moment-content"><div class="moment-kicker" id="momentKicker"></div><h2 id="momentTitle"></h2><p id="momentResult"></p><div class="moment-stats" id="momentStats"></div><button id="momentContinue" type="button">Continue the story →</button></div></div></div><script>
 const scenes={
 alarm:{"title":"The bell of midnight","art":"🔔","text":"The western gate is failing, but a child is missing in the smoke. You cannot reach both before the next bell.","choices":[["Search for the child while Rori warns the guards.","yard",[0,1,-1],"Silver Bell","The child is safe, but the gate is damaged.",null,-1],["Seal the gate and send a guard to search.","yard",[0,0,0],null,"The gate holds. You must trust the guard.",null,0],["Follow a mysterious whisper promising a shortcut.","yard",[0,-1,2],"Shadow Mark","A cold mark appears on your hand.",null,3]]},
@@ -435,6 +445,35 @@ function showStoryMoment(node,c,delta,msg,items){
 function advanceStory(){if(!storyPending)return;const p=storyPending;storyPending=null;$('storyMoment').hidden=true;document.querySelector('main').inert=false;document.body.style.overflow='';render(p.next,p.msg);window.scrollTo({top:0,behavior:'auto'})}
 $('momentContinue').addEventListener('click',advanceStory);$('storyMoment').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();$('momentContinue').focus()}});
 
+
+/* Photorealistic cinematic assets. Keep the existing renderer as a loading/offline fallback. */
+const questPhotoFiles={battle:'battle.jpg',castle:'castle.jpg',dungeon:'dungeon.jpg',relic:'relic.jpg'};
+const questPhotoCache={};
+function questPhotoKey(id,choice,tone,ending){
+ if(ending){const k=$('art').dataset.ending;return k==='crown'?'relic':k==='cost'?'battle':k==='apprentice'?'dungeon':'castle'}
+ const label=String(choice?.[0]||'').toLowerCase();
+ if(choice&&/fight|attack|defend|battle|fire breath|shield|protect|free the dragon/.test(label))return 'battle';
+ if(choice&&/crystal|spell|magic|curse|crown|power|riddle|artifact|relic|stone/.test(label))return 'relic';
+ if(choice&&/rescue|search|explore|tunnel|secret|follow|prisoner|door|passage/.test(label))return 'dungeon';
+ if(['yard','battle','storm','siege','court','aftermath','alarm'].includes(id))return 'battle';
+ if(['whispers','mirror','pact','chamber','catacomb','spell','tower'].includes(id))return 'relic';
+ if(['crypt','watch','tunnel','library','map'].includes(id))return 'dungeon';
+ return 'castle';
+}
+function questPhoto(key){const im=questPhotoCache[key];return im&&im.complete&&im.naturalWidth>0?im:null}
+function questPhotoNode(key,cls){
+ const im=document.createElement('img');im.className=cls;im.alt='';im.decoding='async';im.draggable=false;im.src=questPhotoFiles[key];im.addEventListener('error',()=>im.remove(),{once:true});return im;
+}
+function refreshQuestPhotos(){
+ const art=$('art'),id=s.node||'gate';if(!art)return;const key=questPhotoKey(id,null,null,id==='end');
+ if(questPhoto(key)&&!art.querySelector('.quest-scene-photo'))art.append(questPhotoNode(key,'quest-scene-photo'));
+ const cs=scenes[id]?.choices||[];Array.from($('choices').querySelectorAll('.deck-art')).forEach((el,i)=>{const k=questPhotoKey(id,cs[i]);if(questPhoto(k)&&!el.querySelector('.quest-card-photo'))el.append(questPhotoNode(k,'quest-card-photo'))});
+ const relic=questPhoto('relic');if(relic)for(const el of document.querySelectorAll('.relic'))if(!el.querySelector('.quest-relic-photo'))el.prepend(questPhotoNode('relic','quest-relic-photo'));
+ const strip=$('castStrip');if(strip&&questPhoto('dungeon'))strip.classList.add('photo-cast');
+}
+for(const [key,src] of Object.entries(questPhotoFiles)){const im=new Image();questPhotoCache[key]=im;im.onload=refreshQuestPhotos;im.src=src}
+new MutationObserver(()=>queueMicrotask(refreshQuestPhotos)).observe($('title'),{childList:true});
+
 (function(){
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let raf=0,filmToken=0;
@@ -546,11 +585,19 @@ function playFilm(host,id,choice,caption,tone,ending=false){
  function frame(now){if(token!==filmToken||!host.isConnected||!wrap.isConnected)return;const t=reduce?3:(now-start)/1000,p=reduce?1:clamp((now-start)/duration),move=smooth(p*1.6),impact=smooth((p-.32)*2.3);
  g.clearRect(0,0,800,450);g.save();
  const zoom=1+move*.08;g.translate(400,225);g.scale(zoom,zoom);g.translate(-400,-225);
+ const photo=questPhoto(questPhotoKey(id,choice,tone,ending));
+ if(photo){
+ const ratio=Math.max(800/photo.naturalWidth,450/photo.naturalHeight),w=photo.naturalWidth*ratio,h=photo.naturalHeight*ratio;
+ g.drawImage(photo,(800-w)/2+(p-.5)*14,(450-h)/2,w,h);
+ if(dark){g.fillStyle='#1b092c48';g.fillRect(0,0,800,450)}
+ if(choice&&(action==='magic'||action==='shadow'||action==='break')){const flare=g.createRadialGradient(420,240,0,420,240,210);flare.addColorStop(0,dark?'#ab70ee42':'#ffd38a30');flare.addColorStop(1,'transparent');g.fillStyle=flare;g.fillRect(0,0,800,450)}
+ }else{
  landscape(g,id,t,dark);prop(g,id,t,p,dark,action);
  const humans=names.filter(n=>people[n]),dragons=names.filter(n=>!people[n]);
  (humans.length?humans:['Drake']).slice(0,3).forEach((n,i)=>person(g,n,mix(95+i*75,205+i*45,move),365,.93,t,choice&&p<.65?1:0,impact));
  const dnames=dragons.length?dragons:(['gate','storm','battle','aftermath','yard','whispers','court'].includes(id)?['Vulcan']:[]);
  dnames.slice(0,2).forEach((n,i)=>{let x=565+i*95,y=350-i*17,flight=n!=='Worm'&&(['storm','battle','gate'].includes(id)||ending)?1:0;if(action==='portal'){x=mix(555,440,impact);flight=0}if(action==='help')x=mix(565,505,impact);if(ending&&tone==='hero'){x=mix(530,700,impact);y=mix(330,175,impact);flight=1}dragon(g,n,x,y,1.12,t,flight,choice&&impact>.3&&(action==='shadow'||action==='magic'||(action==='failed'&&id==='yard')),dark,action==='help'||action==='break')});
+ }
  if(action==='portal'){const xx=mix(350,510,impact);glow(g,xx,245,125,'#70d4e999');g.save();g.translate(xx,245);g.rotate(t*.7);g.strokeStyle='#b0f3ed';g.lineWidth=5;g.beginPath();g.ellipse(0,0,48+impact*20,90,0,0,7);g.stroke();g.restore()}
  if(choice&&['shadow','magic','help','break'].includes(action)){const col=dark?'#c17bf5':'#ffd68e';for(let i=0;i<34;i++){const q=(i/34+t*.4)%1,theta=i*2.4+t,rad=impact*(20+q*100);const xx=400+Math.cos(theta)*rad,yy=245+Math.sin(theta)*rad*.7;glow(g,xx,yy,7,col+'77');ellipse(g,xx,yy,2.4,2.4,col)}}
  if(action==='failed'&&choice){for(let i=0;i<10;i++){const q=(t*.6+i*.13)%1;ellipse(g,320+i*15,300+q*60,3,3,'#bd957b')}}
@@ -587,7 +634,7 @@ btn.replaceChildren();btn.classList.remove('story-choice');btn.classList.add('de
 const inner=document.createElement('span');inner.className='deck-inner';
 const rear=document.createElement('span');rear.className='deck-face deck-back';rear.innerHTML=back;
 const front=document.createElement('span');front.className='deck-face deck-front';
-const art=document.createElement('span');art.className='deck-art';art.innerHTML=cardArt(id,choice);
+const art=document.createElement('span');art.className='deck-art';art.innerHTML=cardArt(id,choice);const photoKey=questPhotoKey(id,choice);if(questPhoto(photoKey))art.append(questPhotoNode(photoKey,'quest-card-photo'));
 const num=document.createElement('span');num.className='deck-num';num.textContent='CHOICE '+String.fromCharCode(65+i);
 const text=document.createElement('span');text.className='deck-label';text.textContent=choice[0]+(choice[5]&&!s.items.includes(choice[5])?' (Requires '+choice[5]+')':'');
 front.append(art,num,text);inner.append(rear,front);btn.append(inner);
@@ -599,7 +646,7 @@ const priorStats=stats;
 stats=function(){priorStats();const inv=$('inventory');inv.replaceChildren();const title=document.createElement('span');title.textContent='Relics:';inv.append(title);if(!s.items.length){inv.append(' None yet');return}for(const item of s.items){const r=document.createElement('span');r.className='relic';r.innerHTML=token(/shadow|crown/i.test(item)?'shadow':/shield|oath/i.test(item)?'shield':/dragon/i.test(item)?'dragon':'gem');const label=document.createElement('span');label.textContent=item;r.append(label);inv.append(r)}};
 const priorShow=showStoryMoment;
 showStoryMoment=function(node,ch,delta,msg,items){priorShow(node,ch,delta,msg,items);const card=$('momentCard');card.classList.remove('cinematic-reveal');void card.offsetWidth;card.classList.add('cinematic-reveal');stats()};
-new MutationObserver(()=>queueMicrotask(deal)).observe($('title'),{childList:true});deal();stats();
+new MutationObserver(()=>queueMicrotask(deal)).observe($('title'),{childList:true});deal();stats();refreshQuestPhotos();
 })();
 
 </script></body></html>
