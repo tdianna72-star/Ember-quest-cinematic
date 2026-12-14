@@ -198,7 +198,19 @@ header h1{font-variant:small-caps;letter-spacing:.08em;text-shadow:0 0 35px #dca
 @keyframes relicIn{from{opacity:0;transform:scale(.65) rotate(-7deg)}to{opacity:1;transform:none}}
 @media(max-width:560px){#choices{grid-template-columns:1fr}#choices button.deck-choice{height:154px}.deck-front{display:grid;grid-template-columns:100px 1fr;grid-template-rows:20px auto;gap:5px 10px;align-items:center}.deck-front .deck-art{grid-row:1/3;height:118px}.deck-num{text-align:left}.deck-label{text-align:left}.deck-back svg{max-height:90%}}
 @media(prefers-reduced-motion:reduce){.deck-choice,.deck-inner,.cinematic-reveal,.relic,.ending-verdict{animation:none!important;transition:none!important}}
-#readingTools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}#readingTools button,#readingTools select{width:auto;max-width:100%;font:inherit;font-size:14px;padding:8px 12px;margin:0;border:1px solid #b79560;border-radius:7px;background:#292332;color:#f5e2bf}#readingTools small{width:100%;color:#d6c3a4;letter-spacing:0}#choices .deck-choice.reading{outline:3px solid #f5d58b;box-shadow:0 0 24px #f5d58b88}@media print{#readingTools{display:none}}</style></head><body><main><header><small>DRAGON MASTERS • CLASS III</small><h1>The Ember Quest</h1><div>Power of the Fire Dragon • Cinematic Card Edition</div></header><section id="questAudio" aria-label="Game audio"><button type="button" id="musicToggle" aria-pressed="false">♫ Enable music</button><button type="button" id="fxToggle" aria-pressed="true">Effects: on</button><label for="questVolume">Volume <input id="questVolume" type="range" min="0" max="100" value="25"></label><button type="button" id="narrationToggle" aria-pressed="false">Narration: off</button><small id="audioMood" role="status">Sound starts when you begin.</small></section><div class="stats" id="stats"></div><div class="inventory" id="inventory"></div><div class="progress" id="progress"></div><section class="panel" id="panel"><div class="scene" id="art" aria-hidden="true">🏰</div><div class="tag" id="tag">Your adventure begins</div><h2 id="title" tabindex="-1">Become a Dragon Master</h2><div id="story"><p>A dark shadow has fallen over the castle. Drake, Rori and their dragons need your help. Every choice matters! Shadow magic restores energy, but its price may change your ending. Discuss each choice with your partner.</p><label for="name">Your Dragon Master name or team name</label><input id="name" maxlength="40" placeholder="Team Firewing"></div><div id="filmTools"><button type="button" id="playChapter">▶ Watch chapter</button><small>Animated story • English subtitles</small></div><div id="castStrip" aria-label="Characters in this scene"></div><div id="feedback" role="status"></div><div id="readingTools" hidden><button type="button" id="readOptions">🔊 Read choices</button><button type="button" id="stopReading">Stop voice</button><label for="storyVoice">Narrator </label><select id="storyVoice"><option value="">British storyteller (auto)</option></select><button type="button" id="autoRead" aria-pressed="true">Auto-read: on</button><small id="voiceStatus" role="status">Voice depends on voices available on this device.</small></div><div id="choices"><button onclick="start()">Begin the quest ⚔</button></div></section><footer>Original classroom adventure inspired by Dragon Masters • No account needed</footer></main><div id="storyMoment" hidden role="dialog" aria-modal="true" aria-labelledby="momentTitle"><div class="moment-card" id="momentCard"><div class="moment-art" id="momentArt" aria-hidden="true"></div><div class="moment-content"><div class="moment-kicker" id="momentKicker"></div><h2 id="momentTitle"></h2><p id="momentResult"></p><div class="moment-stats" id="momentStats"></div><button id="momentContinue" type="button">Continue the story →</button></div></div></div><script>
+#readingTools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}#readingTools button,#readingTools select{width:auto;max-width:100%;font:inherit;font-size:14px;padding:8px 12px;margin:0;border:1px solid #b79560;border-radius:7px;background:#292332;color:#f5e2bf}#readingTools small{width:100%;color:#d6c3a4;letter-spacing:0}#choices .deck-choice.reading{outline:3px solid #f5d58b;box-shadow:0 0 24px #f5d58b88}@media print{#readingTools{display:none}}
+/* Unobstructed cinematic frames and separate readable subtitles */
+.scene[hidden]{display:none!important}
+#filmPlayer{position:relative;aspect-ratio:auto!important;overflow:hidden;border:1px solid #ae8557;border-radius:10px;background:#10111b}
+.film-viewport{width:100%;aspect-ratio:16/9;overflow:hidden}
+#filmPlayer canvas{width:100%;height:100%;display:block}
+#filmCaption{position:static!important;inset:auto!important;margin:0;border:0;border-top:1px solid #9d8051;border-radius:0;background:linear-gradient(#252230,#151721);padding:12px 16px;color:#fff1d5;font-size:clamp(14px,2vw,18px);line-height:1.55;text-shadow:none}
+#filmProgress{position:static;height:3px;max-width:100%}
+#momentArt.film-active{height:auto!important;aspect-ratio:auto!important;overflow:visible}
+#momentArt.film-active #filmPlayer{height:auto}
+.chapter-film,.final-film{margin:0 0 14px}
+#storyMoment .moment-card{max-height:94dvh;overflow:auto}
+</style></head><body><main><header><small>DRAGON MASTERS • CLASS III</small><h1>The Ember Quest</h1><div>Power of the Fire Dragon • Cinematic Card Edition</div></header><section id="questAudio" aria-label="Game audio"><button type="button" id="musicToggle" aria-pressed="false">♫ Enable music</button><button type="button" id="fxToggle" aria-pressed="true">Effects: on</button><label for="questVolume">Volume <input id="questVolume" type="range" min="0" max="100" value="25"></label><button type="button" id="narrationToggle" aria-pressed="false">Narration: off</button><small id="audioMood" role="status">Sound starts when you begin.</small></section><div class="stats" id="stats"></div><div class="inventory" id="inventory"></div><div class="progress" id="progress"></div><section class="panel" id="panel"><div class="scene" id="art" aria-hidden="true">🏰</div><div class="tag" id="tag">Your adventure begins</div><h2 id="title" tabindex="-1">Become a Dragon Master</h2><div id="story"><p>A dark shadow has fallen over the castle. Drake, Rori and their dragons need your help. Every choice matters! Shadow magic restores energy, but its price may change your ending. Discuss each choice with your partner.</p><label for="name">Your Dragon Master name or team name</label><input id="name" maxlength="40" placeholder="Team Firewing"></div><div id="filmTools"><button type="button" id="playChapter">▶ Watch chapter</button><small>Animated story • English subtitles</small></div><div id="castStrip" aria-label="Characters in this scene"></div><div id="feedback" role="status"></div><div id="readingTools" hidden><button type="button" id="readOptions">🔊 Read choices</button><button type="button" id="stopReading">Stop voice</button><label for="storyVoice">Narrator </label><select id="storyVoice"><option value="">British storyteller (auto)</option></select><button type="button" id="autoRead" aria-pressed="true">Auto-read: on</button><small id="voiceStatus" role="status">Voice depends on voices available on this device.</small></div><div id="choices"><button onclick="start()">Begin the quest ⚔</button></div></section><footer>Original classroom adventure inspired by Dragon Masters • No account needed</footer></main><div id="storyMoment" hidden role="dialog" aria-modal="true" aria-labelledby="momentTitle"><div class="moment-card" id="momentCard"><div class="moment-art" id="momentArt" aria-hidden="true"></div><div class="moment-content"><div class="moment-kicker" id="momentKicker"></div><h2 id="momentTitle"></h2><p id="momentResult"></p><div class="moment-stats" id="momentStats"></div><button id="momentContinue" type="button">Continue the story →</button></div></div></div><script>
 const scenes={
 alarm:{"title":"The bell of midnight","art":"🔔","text":"The western gate is failing, but a child is missing in the smoke. You cannot reach both before the next bell.","choices":[["Search for the child while Rori warns the guards.","yard",[0,1,-1],"Silver Bell","The child is safe, but the gate is damaged.",null,-1],["Seal the gate and send a guard to search.","yard",[0,0,0],null,"The gate holds. You must trust the guard.",null,0],["Follow a mysterious whisper promising a shortcut.","yard",[0,-1,2],"Shadow Mark","A cold mark appears on your hand.",null,3]]},
 whispers:{"title":"The voice in the ashes","art":"🔥","text":"A voice in Vulcan’s flames offers you great power in exchange for a memory of your friends. Rori cannot hear it.","choices":[["Tell Rori and refuse the offer.","tower",[0,1,-1],"Ember Crystal","The voice fades, but resisting costs energy.",null,-1],["Ask Vulcan to help you understand the voice.","tower",[0,0,0],null,"You discover that the voice is not Vulcan’s.",null,0],["Accept the power to save the castle.","tower",[0,-1,2],"Shadow Mark","The flames obey, but the voice grows stronger.",null,3]]},
@@ -412,6 +424,17 @@ function poly(g,pts,fill,stroke){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo
 function line(g,pts,col,w=3){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.stroke()}
 function glow(g,x,y,r,col){const gr=g.createRadialGradient(x,y,1,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'transparent');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
 const indoor=['tower','map','tunnel','crypt','library','mirror','chamber','pact','catacomb','spell','watch'];
+function masonry(g,x,y,w,h,seed=0){
+ const grad=g.createLinearGradient(x,y,x+w,y);grad.addColorStop(0,'#181a26');grad.addColorStop(.37,'#51464c');grad.addColorStop(1,'#272633');g.fillStyle=grad;g.fillRect(x,y,w,h);
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+ for(let row=0;row<h/14;row++){for(let col=-1;col<w/25+1;col++){const xx=x+col*25+(row%2)*12,yy=y+row*14;const v=(row*17+col*13+seed+1000)%7;g.fillStyle=['#bfa88a12','#00000016','#c8b79a0a'][v%3];g.fillRect(xx+1,yy+1,23,12);g.strokeStyle='#100f1b66';g.strokeRect(xx,yy,25,14);line(g,[[xx+2,yy+1],[xx+22,yy+1]],'#c6aa8822',1)}}
+ g.restore();
+}
+function stoneTower(g,x,y,w,h,seed){
+ masonry(g,x,y,w,h,seed);for(let k=0;k<5;k++)masonry(g,x+k*w/5,y-18,w/9,20,seed+k);
+ line(g,[[x-3,y+9],[x+w+3,y+9]],'#a28c7155',4);
+ for(let i=0;i<3;i++){const wx=x+w*.44,wy=y+32+i*48;g.beginPath();g.moveTo(wx-7,wy+20);g.lineTo(wx-7,wy);g.quadraticCurveTo(wx,wy-13,wx+7,wy);g.lineTo(wx+7,wy+20);g.closePath();g.fillStyle='#e0a05a';g.fill();glow(g,wx,wy+7,24,'#ffb45b36');line(g,[[wx,wy-5],[wx,wy+20]],'#382a2d',2)}
+}
 function landscape(g,id,t,dark){
  const sky=g.createLinearGradient(0,0,0,450);sky.addColorStop(0,dark?'#100d24':'#1c2943');sky.addColorStop(.6,dark?'#56324f':'#6d6877');sky.addColorStop(1,dark?'#42232c':'#c29b6a');g.fillStyle=sky;g.fillRect(0,0,800,450);
  glow(g,640,85,125,dark?'#9d568c66':'#ffe1a088');ellipse(g,640,85,30,30,dark?'#bda0c1':'#f5d59e');
@@ -422,9 +445,19 @@ function landscape(g,id,t,dark){
  if(['tunnel','crypt','catacomb'].includes(id)){for(let i=0;i<7;i++){const x=45+i*118;poly(g,[[x,0],[x+45,0],[x+22,95+(i%3)*24]],'#151622')}}
  if(id==='library'){for(const x of [40,610]){g.fillStyle='#563c35';g.fillRect(x,84,150,230);for(let row=0;row<3;row++){g.fillStyle='#91654b';g.fillRect(x,155+row*65,150,5);for(let k=0;k<8;k++){g.fillStyle=['#964b42','#586a79','#b2935e'][k%3];g.fillRect(x+7+k*17,113+row*65,12,41)}}}}
  }else{for(const x of [30,660]){g.fillStyle='#262330';g.fillRect(x,135,110,220);for(let k=0;k<4;k++)g.fillRect(x+k*28,112,17,30);for(let y=170;y<300;y+=70){g.fillStyle='#c28c51';g.fillRect(x+45,y,12,24)}}}
+ if(indoor.includes(id)){
+ for(const x of [0,755])masonry(g,x,0,45,320,Math.floor(x));
+ for(let i=0;i<5;i++){const x=75+i*155;line(g,[[x,0],[x,305]],'#ad967b24',3);if(i%2===0){glow(g,x+20,170,72,'#ed9e4245');line(g,[[x+20,183],[x+20,215]],'#b48b5d',5);ellipse(g,x+20,176,6,12+Math.sin(t*5+i)*3,'#ffc46b')}}
+ }else{
+ masonry(g,140,215,520,105,5);stoneTower(g,38,130,94,190,3);stoneTower(g,662,117,100,203,9);
+ for(let x=145;x<650;x+=40)masonry(g,x,200,23,18,x);
+ g.beginPath();g.moveTo(351,320);g.lineTo(351,271);g.quadraticCurveTo(400,199,449,271);g.lineTo(449,320);g.closePath();g.fillStyle='#171622';g.fill();g.strokeStyle='#8b7361';g.lineWidth=5;g.stroke();
+ for(let k=0;k<8;k++)line(g,[[356+k*12,275],[356+k*12,320]],'#3e3439',3);
+ }
  const floor=g.createLinearGradient(0,305,0,450);floor.addColorStop(0,'#4b3d42');floor.addColorStop(1,'#191923');g.fillStyle=floor;g.fillRect(0,320,800,130);for(let i=0;i<7;i++)line(g,[[0,320+i*i*4],[800,320+i*i*4]],'#85706533',1);
  for(let i=-4;i<=4;i++)line(g,[[400,320],[400+i*170,450]],'#85706533',1);
  if(id==='bridge'||id==='tunnel'){poly(g,[[325,320],[458,320],[505,450],[280,450]],'#080b15');line(g,[[20,335],[322,335]],'#b28a60',14);line(g,[[460,335],[780,335]],'#b28a60',14)}
+ for(let i=0;i<6;i++){const fx=(i*169+t*8)%1050-125,fy=270+i*13;const mist=g.createRadialGradient(fx,fy,0,fx,fy,135);mist.addColorStop(0,dark?'#bba0d51b':'#e3c5a218');mist.addColorStop(1,'transparent');g.fillStyle=mist;g.fillRect(fx-135,fy-135,270,270)}
  for(let i=0;i<28;i++){const x=(i*97+t*8)%860-30,y=70+(i*43)%250;ellipse(g,x,y,1.3,1.3,dark?'#b58acb88':'#f8d4a577')}
 }
 const people={Drake:['#b5835e','#593a2b','#527c50'],Rori:['#e6ae88','#a34e30','#a44436'],Griffith:['#dab89c','#c6c5b7','#405d79'],Maldred:['#bba0a7','#242033','#56365f'],Villager:['#d5a77b','#5e4838','#8b7456'],Guard:['#bda18c','#443b35','#637282']};
@@ -432,13 +465,15 @@ function person(g,name,x,y,scale,t,walk,gesture){
  const [skin,hair,robe]=people[name]||people.Drake;g.save();g.translate(x,y);g.scale(scale,scale);
  ellipse(g,0,3,33,8,'#08091488');const swing=Math.sin(t*10)*walk*10;
  line(g,[[-12,-32],[-14+swing,-7],[-19+swing,0]],'#403044',10);line(g,[[12,-32],[14-swing,-7],[19-swing,0]],'#403044',10);
- poly(g,[[-19,-85],[19,-85],[32,-30],[-32,-30]],robe,'#221b2a');line(g,[[-24,-48],[24,-48]],'#b99762',4);
+ const cloth=g.createLinearGradient(-32,-85,32,-30);cloth.addColorStop(0,'#252231');cloth.addColorStop(.35,robe);cloth.addColorStop(.7,robe);cloth.addColorStop(1,'#272331');poly(g,[[-19,-85],[19,-85],[32,-30],[-32,-30]],cloth,'#221b2a');
+ for(const k of [-1,1]){line(g,[[k*10,-82],[k*9,-54],[k*22,-33]],'#f1d8ad33',2);line(g,[[k*19,-79],[k*15,-53],[k*27,-32]],'#1b172b66',2)}
+ line(g,[[-18,-84],[0,-67],[18,-84]],'#d2aa71',2);line(g,[[-29,-33],[29,-33]],'#ad8a61',2);line(g,[[-24,-48],[24,-48]],'#b99762',4);
  line(g,[[-18,-78],[-31,-55+gesture*15],[-40,-48-gesture*22]],robe,12);line(g,[[18,-78],[30,-57-gesture*18],[41,-48-gesture*28]],robe,12);
  ellipse(g,-40,-48-gesture*22,6,7,skin);ellipse(g,41,-48-gesture*28,6,7,skin);
- ellipse(g,0,-111,23,28,hair);ellipse(g,0,-108,18,23,skin);poly(g,[[-21,-118],[-11,-135],[11,-135],[23,-117],[8,-121],[-2,-114],[-11,-124]],hair);
+ ellipse(g,0,-111,23,28,hair);const face=g.createRadialGradient(-6,-118,2,0,-108,26);face.addColorStop(0,'#f4cfac');face.addColorStop(.4,skin);face.addColorStop(1,'#785051');ellipse(g,0,-108,18,23,face);poly(g,[[-21,-118],[-11,-135],[11,-135],[23,-117],[8,-121],[-2,-114],[-11,-124]],hair);
  if(name==='Maldred')poly(g,[[-26,-100],[-31,-128],[0,-148],[31,-128],[26,-100],[18,-126],[0,-137],[-18,-126]],robe);
  if(name==='Griffith')poly(g,[[-15,-100],[0,-76],[15,-100],[0,-96]],hair);
- ellipse(g,-7,-110,2,2,'#231d29');ellipse(g,7,-110,2,2,'#231d29');line(g,[[-5,-98],[0,-96+Math.sin(t*8)*gesture*2],[5,-98]],'#704b43',1.4);
+ line(g,[[-11,-115],[-5,-116]],hair,2);line(g,[[5,-116],[11,-115]],hair,2);ellipse(g,-7,-110,3,2,'#e9c9ad');ellipse(g,7,-110,3,2,'#e9c9ad');ellipse(g,-7,-110,1.5,1.8,'#231d29');ellipse(g,7,-110,1.5,1.8,'#231d29');line(g,[[0,-109],[-2,-103],[2,-103]],'#7a535244',1.4);line(g,[[-5,-98],[0,-96+Math.sin(t*8)*gesture*2],[5,-98]],'#704b43',1.4);
  g.restore();
 }
 function dragon(g,name,x,y,scale,t,flight,breath,dark,calm){
@@ -448,10 +483,15 @@ function dragon(g,name,x,y,scale,t,flight,breath,dark,calm){
  g.beginPath();g.moveTo(-33,-29);g.quadraticCurveTo(-80,-20+Math.sin(t*3)*15,-106,-48);g.strokeStyle=col;g.lineWidth=14;g.stroke();
  const flap=Math.sin(t*(flight?8:3))* (flight?36:9),w=name==='Worm'?28:91;
  poly(g,[[-13,-55],[-w,-110-flap],[-w*.86,-43],[-w*.4,-60],[-9,-26]],col,'#412a35');poly(g,[[7,-54],[w,-100-flap],[w*.9,-40],[w*.4,-59],[13,-27]],col,'#412a35');
- ellipse(g,0,-34,49,31,col);ellipse(g,15,-28,28,21,'#c4946b');
- for(let i=0;i<4;i++){const lx=-34+i*22;line(g,[[lx,-25],[lx+Math.sin(t*8+i)*flight*8,-4],[lx+8,0]],col,12)}
+ for(const side of [-1,1]){const top=side===-1?-110-flap:-100-flap;line(g,[[side*10,-49],[side*w,top]],'#e6b68b44',2);line(g,[[side*10,-49],[side*w*.86,-43]],'#382437aa',2);line(g,[[side*10,-49],[side*w*.4,-60]],'#e6b68b33',1.5)}
+ const bodyShade=g.createRadialGradient(-20,-51,3,0,-30,58);bodyShade.addColorStop(0,'#e2b294');bodyShade.addColorStop(.28,col);bodyShade.addColorStop(1,'#382b3e');ellipse(g,0,-34,49,31,bodyShade);
+ g.save();g.beginPath();g.ellipse(0,-34,47,29,0,0,Math.PI*2);g.clip();for(let row=0;row<8;row++){for(let k=0;k<13;k++){const xx=-49+k*8+(row%2)*4,yy=-63+row*8;g.beginPath();g.arc(xx,yy,5,0,Math.PI);g.strokeStyle='#f6c99b40';g.lineWidth=.8;g.stroke();g.beginPath();g.arc(xx,yy+1,5,0,Math.PI);g.strokeStyle='#211d3066';g.stroke()}}g.restore();
+ const bellyShade=g.createLinearGradient(0,-49,20,-7);bellyShade.addColorStop(0,'#d6b38b');bellyShade.addColorStop(1,'#79504c');ellipse(g,15,-28,28,21,bellyShade);
+ for(let i=0;i<5;i++)line(g,[[0,-44+i*7],[22,-46+i*8],[37,-42+i*7]],'#60433e55',1.3);
+ for(let i=0;i<6;i++){const sx=-39+i*12;poly(g,[[sx,-56],[sx+3,-68-Math.sin(i)*3],[sx+9,-57]],'#d8b485','#624542')}
+ for(let i=0;i<4;i++){const lx=-34+i*22;line(g,[[lx,-25],[lx+Math.sin(t*8+i)*flight*8,-4],[lx+8,0]],col,12);for(let k=0;k<3;k++)poly(g,[[lx+3+k*4,-2],[lx+5+k*4,5],[lx+8+k*4,-1]],'#dec49d')}
  const heads=name==='Four-headed dragon'?[-42,-12,18,48]:[33];
- heads.forEach((hx,i)=>{const hy=-84+(name==='Four-headed dragon'?Math.abs(i-1.5)*10:0)+Math.sin(t*3+i)*4+(calm?9:0);line(g,[[hx*.5,-42],[hx,hy+10]],col,19);ellipse(g,hx+9,hy,21,14,col);poly(g,[[hx-8,hy-9],[hx-11,hy-25],[hx+1,hy-13],[hx+14,hy-11],[hx+23,hy-20],[hx+21,hy-4]],'#e0bc83');ellipse(g,hx+15,hy-3,3.2,3.2,light);line(g,[[hx+13,hy+6],[hx+27,hy+5+(breath?5:0)]],'#442837',2);
+ heads.forEach((hx,i)=>{const hy=-84+(name==='Four-headed dragon'?Math.abs(i-1.5)*10:0)+Math.sin(t*3+i)*4+(calm?9:0);line(g,[[hx*.5,-42],[hx,hy+10]],col,19);const headShade=g.createRadialGradient(hx+1,hy-8,1,hx+9,hy,25);headShade.addColorStop(0,'#e8b994');headShade.addColorStop(.4,col);headShade.addColorStop(1,'#3c283c');ellipse(g,hx+9,hy,21,14,headShade);ellipse(g,hx+25,hy+1,2.4,1.6,'#2b1c2c');line(g,[[hx+4,hy-6],[hx+12,hy-8],[hx+21,hy-5]],'#e5b99a66',2);poly(g,[[hx-8,hy-9],[hx-11,hy-25],[hx+1,hy-13],[hx+14,hy-11],[hx+23,hy-20],[hx+21,hy-4]],'#e0bc83');glow(g,hx+15,hy-3,9,dark?'#c9a0ff77':'#ffe3a044');ellipse(g,hx+15,hy-3,3.2,3.2,light);ellipse(g,hx+15,hy-3,1,2.5,'#1e1424');line(g,[[hx+13,hy+6],[hx+27,hy+5+(breath?5:0)]],'#442837',2);
  if(breath){for(let k=0;k<16;k++){const p=(k/16+t*.85)%1;const bx=hx+26+p*135,by=hy+4+Math.sin(k*3+t*6)*p*24;glow(g,bx,by,12+p*15,dark?'#b577fbaa':'#ffa344aa');ellipse(g,bx,by,5+p*7,3+p*4,dark?'#cc9aff':'#ffc269')}}});
  g.restore();
 }
@@ -480,7 +520,7 @@ function actionFor(id,c,tone){
 }
 function playFilm(host,id,choice,caption,tone,ending=false){
  cancelAnimationFrame(raf);const token=++filmToken;host.replaceChildren();host.classList.add('film-active');
- const wrap=document.createElement('div');wrap.id='filmPlayer';const canvas=document.createElement('canvas');canvas.width=800;canvas.height=450;canvas.setAttribute('aria-hidden','true');const cap=document.createElement('div');cap.id='filmCaption';cap.textContent=caption;const bar=document.createElement('div');bar.id='filmProgress';wrap.append(canvas,cap,bar);host.append(wrap);
+ const wrap=document.createElement('div');wrap.id='filmPlayer';const canvas=document.createElement('canvas');canvas.width=800;canvas.height=450;canvas.setAttribute('aria-hidden','true');const cap=document.createElement('div');cap.id='filmCaption';cap.textContent=caption;const bar=document.createElement('div');bar.id='filmProgress';const viewport=document.createElement('div');viewport.className='film-viewport';viewport.append(canvas);wrap.append(viewport,bar,cap);host.append(wrap);
  const g=canvas.getContext('2d');if(!g)return;const start=performance.now(),duration=choice?7200:8000;const action=actionFor(id,choice,tone),dark=tone==='shadow'||(s.shadow>=5&&tone!=='hero'),names=castNames[id]||['Drake','Rori','Vulcan'];
  speak(caption);
  function frame(now){if(token!==filmToken||!host.isConnected||!wrap.isConnected)return;const t=reduce?3:(now-start)/1000,p=reduce?1:clamp((now-start)/duration),move=smooth(p*1.6),impact=smooth((p-.32)*2.3);
@@ -494,14 +534,16 @@ function playFilm(host,id,choice,caption,tone,ending=false){
  if(action==='portal'){const xx=mix(350,510,impact);glow(g,xx,245,125,'#70d4e999');g.save();g.translate(xx,245);g.rotate(t*.7);g.strokeStyle='#b0f3ed';g.lineWidth=5;g.beginPath();g.ellipse(0,0,48+impact*20,90,0,0,7);g.stroke();g.restore()}
  if(choice&&['shadow','magic','help','break'].includes(action)){const col=dark?'#c17bf5':'#ffd68e';for(let i=0;i<34;i++){const q=(i/34+t*.4)%1,theta=i*2.4+t,rad=impact*(20+q*100);const xx=400+Math.cos(theta)*rad,yy=245+Math.sin(theta)*rad*.7;glow(g,xx,yy,7,col+'77');ellipse(g,xx,yy,2.4,2.4,col)}}
  if(action==='failed'&&choice){for(let i=0;i<10;i++){const q=(t*.6+i*.13)%1;ellipse(g,320+i*15,300+q*60,3,3,'#bd957b')}}
+ for(let i=0;i<24;i++){const px=(i*79+t*32)%860-30,py=425-((t*24+i*19)%220);const col=dark?'#b88aff66':'#ffc77a77';ellipse(g,px,py,1+i%2,1+i%2,col)}
+ const vignette=g.createRadialGradient(400,210,125,400,210,455);vignette.addColorStop(0,'transparent');vignette.addColorStop(1,'#07091388');g.fillStyle=vignette;g.fillRect(0,0,800,450);
  g.restore();bar.style.width=(p*100)+'%';if(p<1&&!reduce)raf=requestAnimationFrame(frame);
  }frame(start);
 }
 const oldShow=showStoryMoment;
 showStoryMoment=function(node,c,delta,msg,items){oldShow(node,c,delta,msg,items);const tone=$('momentCard').dataset.tone;playFilm($('momentArt'),node,c,msg,tone)};
 $('momentContinue').addEventListener('click',()=>{cancelAnimationFrame(raf);filmToken++;if('speechSynthesis'in window)speechSynthesis.cancel()},true);
-$('playChapter').onclick=()=>{if(!s.node||s.node==='end')return;const a=scenes[s.node];if(!a)return;const art=$('art');const old=art.querySelector('.chapter-film');if(old){old.remove();cancelAnimationFrame(raf);filmToken++;return}const h=document.createElement('div');h.className='chapter-film';h.style.cssText='position:absolute;inset:0;z-index:9';art.append(h);playFilm(h,s.node,null,a.text,s.shadow>=5?'shadow':'neutral')};
-new MutationObserver(()=>{$('playChapter').disabled=!s.node||s.node==='end';if(s.node==='end'){const art=$('art');if(art.querySelector('.final-film'))return;const h=document.createElement('div');h.className='final-film';h.style.cssText='position:absolute;inset:0;z-index:9';art.append(h);const kind=art.dataset.ending;playFilm(h,'aftermath',{0:'Final outcome'},$('title').textContent,kind==='crown'||kind==='cost'?'shadow':kind==='legend'?'hero':'neutral',true)}}).observe($('title'),{childList:true});
+$('playChapter').onclick=()=>{if(!s.node||s.node==='end')return;const a=scenes[s.node];if(!a)return;const art=$('art');const old=document.querySelector('.chapter-film');if(old){old.remove();art.hidden=false;cancelAnimationFrame(raf);filmToken++;if('speechSynthesis'in window)speechSynthesis.cancel();return}const h=document.createElement('div');h.className='chapter-film';h.style.cssText='width:100%';art.after(h);art.hidden=true;playFilm(h,s.node,null,a.text,s.shadow>=5?'shadow':'neutral')};
+new MutationObserver(()=>{document.querySelectorAll('.chapter-film,.final-film').forEach(h=>h.remove());$('art').hidden=false;$('playChapter').disabled=!s.node||s.node==='end';if(s.node==='end'){const art=$('art');if(art.querySelector('.final-film'))return;const h=document.createElement('div');h.className='final-film';h.style.cssText='width:100%';art.after(h);art.hidden=true;const kind=art.dataset.ending;playFilm(h,'aftermath',{0:'Final outcome'},$('title').textContent,kind==='crown'||kind==='cost'?'shadow':kind==='legend'?'hero':'neutral',true)}}).observe($('title'),{childList:true});
 $('playChapter').disabled=!s.node;
 })();
 
