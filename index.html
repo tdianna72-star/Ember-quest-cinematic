@@ -1,0 +1,541 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Ember Quest | Cinematic Card Adventure</title><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#54291f,#171323 65%);color:#f8e9c8;font:18px/1.6 Georgia,serif;min-height:100vh}main{max-width:850px;margin:auto;padding:20px}header{text-align:center;letter-spacing:3px;color:#f3bc65}h1,h2{line-height:1.15;margin:12px 0}h1{font-size:clamp(30px,6vw,52px)}small{letter-spacing:2px}.panel{background:#f4e3bd;color:#35231c;border:5px double #aa753b;border-radius:16px;padding:clamp(16px,4vw,35px);box-shadow:0 12px 45px #0008}.scene{height:170px;border-radius:10px;overflow:hidden;background:linear-gradient(#251c3d,#a44430);position:relative;text-align:center;font-size:76px;display:grid;place-items:center;border:2px solid #b77d42}.scene:after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 100%,#ffbd6033,transparent 70%);pointer-events:none}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.stat{background:#231a26;border:1px solid #946534;padding:8px;border-radius:8px;text-align:center;font-size:15px}.track{height:7px;background:#57414a;border-radius:9px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#b34b32,#f5bb59);transition:width .3s}button{font:inherit;cursor:pointer;border:1px solid #b47b40;border-radius:9px;padding:13px 16px;background:#482b2d;color:#fff0ce;text-align:left;width:100%;margin:6px 0}button:hover,button:focus-visible{background:#75412d;outline:3px solid #e6b75c}button:disabled{opacity:.5;cursor:default}.secondary{background:transparent;color:inherit;border-color:#a77b49;text-align:center}.inventory{font-size:15px;margin:10px 0;color:#eacb99}.tag{font-size:13px;text-transform:uppercase;letter-spacing:2px;color:#855525}.feedback{background:#e8ce98;padding:12px;border-left:4px solid #9c5b2f;margin:12px 0}.progress{color:#e8c995;font-size:14px;text-align:center}input,textarea{font:inherit;width:100%;padding:12px;border:1px solid #a77b49;border-radius:7px;background:#fff8e5;color:#35231c}footer{text-align:center;font-size:13px;color:#c2a98b;margin:20px}#choices button{display:block}.hidden{display:none}@media print{body{background:white;color:black}header,.stats,.inventory,.scene,.progress,footer,button{display:none!important}.panel{box-shadow:none;border:1px solid black;color:black;background:white}}
+:root{color-scheme:dark;--gold:#e9b95d;--ink:#40251b}
+body{background:radial-gradient(ellipse at 50% 5%,#713126 0,transparent 48%),linear-gradient(150deg,#10101d,#261522 55%,#100e1a);overflow-x:hidden}
+main{position:relative;z-index:1;max-width:920px;padding:24px clamp(12px,3vw,32px)}
+header{padding:18px 8px 14px;text-shadow:0 2px 2px #140b0b,0 0 28px #ff8b4666}
+header:before,header:after{content:"✦ ─────── ❖ ─────── ✦";display:block;color:#ce9652;font-size:13px;letter-spacing:4px}
+header h1{font-family:Georgia,serif;letter-spacing:1px;color:#ffe4a2;text-shadow:0 3px 0 #70401f,0 0 24px #ff9a4a88}
+header small{font-size:12px}
+.panel{color:var(--ink);color-scheme:light;position:relative;background:radial-gradient(ellipse at center,#fff4d7 0,#f4e0ad 70%,#dfbd7f 100%);border:7px double #9b6231;border-radius:22px;box-shadow:0 0 0 2px #25131b,0 0 0 4px #bf8b46,0 20px 60px #000a,inset 0 0 32px #ac692f38}
+.panel:before,.panel:after{position:absolute;color:#9a5727;font-size:26px;line-height:1;pointer-events:none;content:"✥"}
+.panel:before{left:7px;top:5px}.panel:after{right:7px;bottom:5px}
+.scene{height:clamp(160px,29vw,235px);isolation:isolate;background:radial-gradient(circle at 75% 25%,#ffd49a 0 6%,#fa8a5a33 7%,transparent 25%),linear-gradient(#17182f,#512739 58%,#a64b31);border:4px double #d7a85d;box-shadow:inset 0 0 24px #100d1e,0 4px 10px #6b402b55}
+.scene:before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 250'%3E%3Cpath fill='%2335233c' d='M0 190L130 78 230 175 360 85 500 180 650 60 800 170V250H0Z'/%3E%3Cpath fill='%231b1527' d='M0 216L120 185 240 218 340 188 470 218 630 185 800 210V250H0Z'/%3E%3Cpath fill='%231a1422' d='M20 230V139H30V125H42V139H54V125H66V139H78V176H106V115H116V101H128V115H140V101H152V115H164V230ZM640 230V160H650V147H662V160H674V147H686V160H698V190H720V126H730V112H742V126H754V112H766V126H778V230Z'/%3E%3Cg fill='%23ffc267'%3E%3Cpath d='M38 155h8v17h-8zM129 140h8v18h-8zM660 177h8v14h-8zM742 145h8v18h-8z'/%3E%3C/g%3E%3C/svg%3E") center bottom/cover no-repeat}
+.scene:after{background:radial-gradient(ellipse at bottom,#ffb44e55,transparent 65%);z-index:0}
+.scene-symbol{display:block;z-index:1;filter:drop-shadow(0 5px 6px #190c18) drop-shadow(0 0 15px #ffb76d88);animation:floatRune 3.6s ease-in-out infinite;font-size:clamp(52px,10vw,90px)}
+.tag{margin-top:18px;display:flex;align-items:center;gap:10px;color:#8b4d23;font-weight:bold}
+.tag:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#b4824c,transparent)}
+h2{font-size:clamp(25px,5vw,38px);color:#63351d}
+.stats{gap:10px}.stat{background:linear-gradient(145deg,#442637,#1c1827);border:3px double #bd9257;box-shadow:0 4px 12px #0005;padding:10px 5px}.track{background:#100e19;border:1px solid #7a513e;height:9px}.fill{background:linear-gradient(90deg,#cf633f,#ffe19a);box-shadow:0 0 8px #ffad54}
+.stat:first-child .fill{background:linear-gradient(90deg,#a32548,#ff8780)}.stat:nth-child(2) .fill{background:linear-gradient(90deg,#a8782e,#f9df87)}
+.inventory{padding:8px 12px;border:1px solid #b78d4b77;border-radius:8px;background:#211827bb}
+.progress{letter-spacing:1px;margin:8px 0 14px}
+button{position:relative;overflow:hidden;background:linear-gradient(115deg,#502932,#773e27 80%);border:3px double #d2a15a;box-shadow:0 3px 7px #32181044;transition:transform .18s,box-shadow .18s,background .18s;min-height:52px}
+button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 0 15px #c36b3d66;background:#773f29}
+button:not(:disabled):active{transform:translateY(1px)}
+button:not(:disabled):focus-visible{outline:3px solid #a85326;outline-offset:2px}
+.feedback{border:1px solid #b57b38;border-left:5px solid #b57b38;border-radius:6px;animation:reveal .35s ease-out}
+#story textarea{display:block;margin-top:12px}input,textarea{background:#fff7e4;color:#382319;border:2px solid #b68a53}
+#choices{margin-top:12px}#choices button{animation:reveal .35s ease-out both}#choices button:nth-child(2){animation-delay:.07s}#choices button:nth-child(3){animation-delay:.14s}
+#story,#title{animation:reveal .35s ease-out}
+.ember-field{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.ember-field i{position:absolute;bottom:-20px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#ffcc73;box-shadow:0 0 9px 2px #ff784b;opacity:0;animation:rise var(--duration) linear infinite;animation-delay:var(--delay)}
+@keyframes rise{0%{opacity:0;transform:translate(0,0)}15%{opacity:.75}85%{opacity:.4}100%{opacity:0;transform:translate(var(--drift),-115vh)}}
+@keyframes floatRune{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes reveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){main{padding:12px}.panel{padding:16px}.stat{font-size:12px}.stats{gap:5px}body{font-size:17px}header{letter-spacing:1px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ember-field{display:none}}
+@media print{.ember-field{display:none}.panel{background:white;color:black;box-shadow:none;border:1px solid black}.panel:before,.panel:after{display:none}main{padding:0}h2{color:black}}
+
+/* Shadowfall visual edition */
+body{background:radial-gradient(ellipse at 80% 0,#441b26 0,transparent 45%),radial-gradient(ellipse at 12% 45%,#22283c,transparent 55%),#090b13;color:#eee0cc}
+header{position:relative;padding:23px 8px 17px}
+header h1{color:#f8dca0;font-size:clamp(38px,7vw,66px);letter-spacing:2px;text-shadow:0 3px 0 #552824,0 0 30px #f7773855}
+header small{color:#d5a76a;letter-spacing:4px}
+header:before,header:after{content:"◇ ━━━━━━━ ✦ ━━━━━━━ ◇";color:#9e774a}
+.panel{color-scheme:dark;color:#f5ead9;background:radial-gradient(ellipse at top,#322831,#191b25 75%);border:7px double #987044;box-shadow:0 0 0 2px #08090f,0 0 0 4px #473331,0 18px 70px #000d,inset 0 0 40px #09091066}
+.panel:before,.panel:after{color:#c59a60}
+h2{color:#ffe2a6;text-shadow:0 2px 6px #000;font-size:clamp(27px,5vw,40px)}
+.tag{color:#e2ad70;letter-spacing:3px}
+#story{line-height:1.7}
+#story p{margin:12px 0}
+.scene{height:clamp(185px,32vw,285px);background:#141423;border:4px double #aa7945;box-shadow:0 0 20px #0009,inset 0 0 35px #000}
+.scene:before,.scene:after{display:none}
+.dark-landscape{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.scene-symbol{position:relative;z-index:3;font-size:clamp(48px,9vw,78px);filter:drop-shadow(0 6px 6px #000) drop-shadow(0 0 20px #ea804b88)}
+.scene .mist{position:absolute;z-index:2;inset:auto -40% 0;width:180%;height:45%;background:radial-gradient(ellipse,#b5aec328,transparent 65%);animation:mistDrift 16s ease-in-out infinite alternate;pointer-events:none}
+.scene .scene-caption{position:absolute;z-index:4;bottom:8px;left:10px;right:10px;text-align:center;color:#f6d2a0;font:bold 11px Georgia,serif;letter-spacing:3px;text-shadow:0 2px 5px #000}
+.scene[data-realm="battle"]{border-color:#d28c52;box-shadow:0 0 22px #a934354d}
+.scene[data-realm="battle"] .scene-symbol{animation:floatRune 2.5s ease-in-out infinite}
+.stat{background:linear-gradient(145deg,#29212d,#11151e);border-color:#8d6c46}
+.inventory{background:#10131dbb;border-color:#685439;color:#dfc29a}
+button{color:#fff2dc;background:linear-gradient(120deg,#2c2533,#40242c 70%,#673a2b);border-color:#b08755;box-shadow:0 5px 12px #0006}
+button:not(:disabled):hover{background:linear-gradient(120deg,#453145,#723731);box-shadow:0 0 18px #c6773e55}
+button:disabled{color:#b8a89e;background:#25242b}
+.feedback{background:#29232d;color:#f2d6a8;border-color:#9a6b43}
+input,textarea{color:#fff0d9;background:#10131e;border-color:#9b774f}
+input::placeholder,textarea::placeholder{color:#aaa0a0}
+details{border:1px solid #816346;border-radius:8px;padding:10px 14px}
+summary{cursor:pointer;color:#f2ce91}
+.ember-field i{background:#ffb976;box-shadow:0 0 10px 2px #ef613c;opacity:.6}
+.wing-shadow{transform-origin:50% 50%;animation:wingGlide 9s ease-in-out infinite alternate}
+.cloud-bank{animation:cloudDrift 18s ease-in-out infinite alternate}
+.rune-ring{transform-origin:400px 125px;animation:rotateRune 36s linear infinite}
+@keyframes wingGlide{from{transform:translate(-40px,5px)}to{transform:translate(55px,-12px)}}
+@keyframes cloudDrift{from{transform:translateX(-35px)}to{transform:translateX(35px)}}
+@keyframes mistDrift{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
+@keyframes rotateRune{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.wing-shadow,.cloud-bank,.mist,.rune-ring{animation:none!important}}
+@media print{body,.panel{background:white!important;color:black!important}h2,.tag{color:black!important;text-shadow:none}details{color:black}}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat:nth-child(4){border-color:#9670ac}.stat:nth-child(4) .fill{background:linear-gradient(90deg,#50336f,#bb82df);box-shadow:0 0 10px #a66bdd}@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}#questAudio{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;padding:8px 10px;border:1px solid #8b6849;border-radius:9px;background:#10131ddd;color:#f1d7aa;font-size:14px}#questAudio button{width:auto;min-height:38px;margin:0;padding:6px 12px;font-size:14px}#questAudio label{display:flex;gap:8px;align-items:center}#questAudio input{width:90px;padding:0;accent-color:#c69b62}#audioMood{flex-basis:100%;letter-spacing:0;color:#d5bfaa}@media print{#questAudio{display:none!important}}
+.ending-verdict{margin:16px 0;padding:18px;border:2px solid var(--ending-color,#c3a16a);border-radius:12px;background:linear-gradient(150deg,#24202c,#11141f);animation:endingReveal .8s ease both;--ending-color:#c3a16a}
+.ending-verdict.legend{--ending-color:#f2cf79}.ending-verdict.guardian{--ending-color:#8fbcc7}.ending-verdict.apprentice{--ending-color:#c6a88b}.ending-verdict.cost{--ending-color:#b58cdd}.ending-verdict.crown{--ending-color:#d078b0}
+.ending-rank{color:var(--ending-color);font-size:clamp(15px,3vw,22px);font-weight:bold;letter-spacing:2px;border-bottom:1px solid var(--ending-color);padding-bottom:10px}
+.ending-fate{padding:8px 0;border-bottom:1px solid #ffffff1c}.ending-fate strong{color:var(--ending-color)}.ending-fate p{margin:3px 0!important}
+.ending-totals{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:12px 0}.ending-totals span{border:1px solid #8d775b;padding:8px;border-radius:6px;text-align:center}
+.ending-lesson{border-left:4px solid var(--ending-color);padding:10px;background:#ffffff09;font-weight:bold}
+.scene[data-ending]{height:clamp(220px,38vw,320px);isolation:isolate}
+.scene[data-ending] .dark-landscape{display:none}.scene[data-ending] .mist{display:none}
+.scene[data-ending] .scene-symbol{font-size:clamp(65px,13vw,105px);animation:endingFloat 3s ease-in-out infinite;z-index:4}
+.scene[data-ending] .scene-caption{font-size:13px;letter-spacing:2px}
+.ending-art{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.ending-dragon{transform-origin:center;animation:endingFly 6s ease-in-out infinite alternate}
+.ending-ray{animation:endingGlow 4s ease-in-out infinite alternate}
+.ending-particle{animation:endingSpark 4s ease-in-out infinite;transform-origin:center}
+.ending-shadow{animation:endingShadow 5s ease-in-out infinite alternate}
+@keyframes endingReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes endingFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes endingFly{from{transform:translate(-25px,8px)}to{transform:translate(55px,-22px)}}
+@keyframes endingGlow{from{opacity:.45}to{opacity:.9}}
+@keyframes endingSpark{0%,100%{opacity:.15;transform:translateY(12px)}50%{opacity:.85;transform:translateY(-15px)}}
+@keyframes endingShadow{from{opacity:.35;transform:translateX(-10px)}to{opacity:.8;transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){.ending-verdict,.ending-dragon,.ending-ray,.ending-particle,.ending-shadow,.scene[data-ending] .scene-symbol{animation:none!important}}
+@media print{.ending-verdict{background:white;color:black;border-color:black;animation:none}.ending-rank,.ending-fate strong{color:black}.ending-totals span{border-color:#555}}
+
+/* Interactive illustrated story edition */
+#castStrip{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.cast-card{display:flex;align-items:center;gap:8px;border:1px solid #85694b;border-radius:8px;padding:5px 10px;background:#15131f;color:#f3dfb7;font-size:13px}
+.cast-card svg{width:44px;height:48px;flex:none;animation:portraitBreath 3.5s ease-in-out infinite}
+#choices button.story-choice{display:flex;align-items:center;gap:12px}
+.choice-illustration{width:48px;height:48px;flex:none;border-radius:7px;border:1px solid #b08a5d;background:#141320;overflow:hidden}
+.choice-illustration svg{width:100%;height:100%}
+.scene .story-location{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
+.scene .scene-symbol{z-index:3}
+.story-location .loc-motion{animation:locMotion 5s ease-in-out infinite alternate}
+#storyMoment{position:fixed;inset:0;z-index:100;background:#080914e8;display:grid;place-items:center;padding:12px;overflow:auto}
+#storyMoment[hidden]{display:none}
+.moment-card{width:min(840px,100%);max-height:94dvh;overflow:auto;background:linear-gradient(145deg,#242032,#121722);border:4px double #b88d58;border-radius:15px;color:#fff0d5;box-shadow:0 18px 70px #000b;animation:momentEnter .45s ease-out}
+.moment-art{height:clamp(160px,32vw,280px);position:relative;overflow:hidden;border-bottom:1px solid #a77d50;background:#161525}
+.moment-art svg{width:100%;height:100%;display:block}
+.moment-content{padding:16px clamp(14px,4vw,28px)}
+.moment-kicker{color:#d7ae74;letter-spacing:2px;text-transform:uppercase;font-size:12px;font-weight:bold}
+.moment-card h2{font-size:clamp(23px,4.5vw,35px);margin:8px 0}
+.moment-card p{margin:8px 0}
+.moment-stats{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.moment-stats span{border:1px solid #8c7253;border-radius:6px;padding:5px 9px;font-size:14px;background:#10131c}
+.moment-stats .shadow-change{border-color:#a879c7;color:#e1b5ff}
+.moment-card[data-tone=shadow]{border-color:#a375c7}
+.moment-card[data-tone=hero]{border-color:#e3b96e}
+.moment-card[data-tone=danger]{border-color:#d78b65}
+.moment-card[data-tone=shadow] .moment-kicker{color:#d9adff}
+.moment-character{animation:characterMove 3s ease-in-out infinite alternate;transform-origin:center}
+.moment-effect{animation:effectMove 3.2s ease-in-out infinite alternate;transform-origin:center}
+.moment-glow{animation:momentGlow 2.8s ease-in-out infinite alternate}
+.moment-particle{animation:particleDrift 3s ease-in-out infinite alternate}
+.moment-break{animation:breakApart 2.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.moment-portal{animation:portalSpin 12s linear infinite;transform-box:fill-box;transform-origin:center}
+.scene.story-transition{animation:momentEnter .6s ease both}
+@keyframes momentEnter{from{opacity:.1;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes portraitBreath{50%{transform:translateY(-2px)}}
+@keyframes locMotion{from{opacity:.45;transform:translateX(-8px)}to{opacity:.9;transform:translateX(8px)}}
+@keyframes characterMove{from{transform:translateY(5px)}to{transform:translateY(-9px)}}
+@keyframes effectMove{from{transform:scale(.86);opacity:.5}to{transform:scale(1.05);opacity:1}}
+@keyframes momentGlow{from{opacity:.3}to{opacity:.85}}
+@keyframes particleDrift{from{transform:translateY(8px);opacity:.2}to{transform:translateY(-20px);opacity:.9}}
+@keyframes breakApart{from{transform:translateX(0)}to{transform:translateX(24px) rotate(8deg)}}
+@keyframes portalSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#storyMoment *,#castStrip *, .story-location *, .scene.story-transition{animation:none!important}}
+@media print{#storyMoment,#castStrip{display:none!important}}
+
+#filmPlayer{position:relative;background:#10111b;border-bottom:1px solid #ae8557;aspect-ratio:16/9;overflow:hidden}
+#filmPlayer canvas{width:100%;height:100%;display:block}
+#filmCaption{position:absolute;bottom:7%;left:7%;right:7%;background:#090911c9;color:#fff1d5;text-align:center;padding:9px;border-radius:6px;font-size:clamp(13px,2.6vw,20px);line-height:1.35}
+#filmProgress{position:absolute;bottom:0;left:0;height:3px;background:#d9b46f;width:0}
+#filmTools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+#filmTools button{width:auto;min-height:38px;padding:5px 12px;margin:0;font-size:14px}
+#filmTools small{color:#dbc8ae}
+#momentArt.film-active{height:auto;aspect-ratio:16/9}
+#momentArt.film-active #filmPlayer{height:100%;width:100%}
+@media print{#filmTools{display:none}}
+
+/* Enchanted deck edition */
+body{background:radial-gradient(ellipse at 50% 0,#47332c 0,#191523 42%,#0a0b13 85%);color:#f3e3c7}
+main{max-width:1100px;padding:clamp(12px,3vw,30px)}
+header h1{font-variant:small-caps;letter-spacing:.08em;text-shadow:0 0 35px #dca96155}
+.panel{color:#f1e2c8;background:linear-gradient(155deg,#282332,#161823 75%);border:4px double #ac8853;box-shadow:0 20px 65px #0009}
+.tag{color:#d2af75}.feedback{background:#282538;border-color:#b18a56;color:#f0e1c6}
+.scene{height:clamp(185px,32vw,340px);border-color:#b08c56}
+#story textarea,#story input{background:#14131e;color:#f7e6ca;border:1px solid #ad8a57}
+#choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-top:20px;perspective:1200px;align-items:stretch}
+#choices button.deck-choice{display:block;position:relative;height:270px;padding:0;margin:0;border:0;background:none;border-radius:12px;perspective:1000px;animation:dealCard .65s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--card-index)*120ms);box-shadow:0 8px 18px #0006}
+.deck-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.7,.2,1);border-radius:12px;transform:rotateY(180deg)}
+.deck-choice:not(.dealt) .deck-inner{transform:rotateY(0)}
+.deck-choice:hover .deck-inner{filter:brightness(1.12)}
+.deck-choice.chosen .deck-inner{transform:rotateY(360deg)}
+.deck-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px double #c09b61;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:13px;gap:9px;text-align:center;background:radial-gradient(ellipse at center,#3f2c42,#151621 75%);color:#f3dfb5}
+.deck-front{transform:rotateY(180deg);justify-content:flex-start;background:linear-gradient(155deg,#2c2937,#10141e)}
+.deck-front:before,.deck-back:before{content:'';position:absolute;inset:7px;border:1px solid #b18a5266;border-radius:7px;pointer-events:none}
+.deck-back:after{content:'✦';position:absolute;bottom:15px;color:#d9b16f}
+.deck-back svg{width:76%;max-height:70%;filter:drop-shadow(0 0 15px #b17b4c44)}
+.deck-front .deck-art{width:100%;height:118px;overflow:hidden;border-radius:5px;border:1px solid #a17c4b;flex:none}
+.deck-art svg{width:100%;height:100%;display:block}
+.deck-num{font-size:12px;letter-spacing:.2em;color:#e1bc7e;font-weight:bold}
+.deck-label{font-size:clamp(14px,1.8vw,17px);line-height:1.35;overflow-wrap:anywhere;color:#fff2d8}
+.deck-choice:disabled{filter:saturate(.3);opacity:.65}
+#inventory{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.relic{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid #9f8055;border-radius:5px;background:linear-gradient(145deg,#302a38,#141725);font-size:12px;color:#e9ce9f;animation:relicIn .4s both}
+.relic svg{height:26px;width:26px}
+#storyMoment .moment-card{border:0;background:none;box-shadow:none;perspective:1300px;max-width:760px}
+#storyMoment .moment-card.cinematic-reveal{animation:outcomeFlip .95s cubic-bezier(.2,.65,.2,1) both;background:linear-gradient(160deg,#302839,#171a25);border:4px double #c5a064;box-shadow:0 0 70px #b78a4e33}
+#storyMoment .moment-card[data-tone=shadow]{border-color:#b486dd;box-shadow:0 0 65px #9850c044}
+#storyMoment .moment-card[data-tone=danger]{border-color:#d88d61;box-shadow:0 0 65px #c8603a44}
+#storyMoment .moment-card[data-tone=hero]{border-color:#ebcd85;box-shadow:0 0 65px #d5ab4b44}
+#storyMoment .moment-content{background:linear-gradient(150deg,#252333,#161822)}
+.ending-verdict{animation:outcomeFlip 1s ease both}
+@keyframes dealCard{from{opacity:0;transform:translateY(36px) rotateZ(calc((var(--card-index) - 1)*-12deg)) scale(.78)}to{opacity:1;transform:none}}
+@keyframes outcomeFlip{0%{opacity:0;transform:rotateY(-85deg) scale(.82)}65%{opacity:1;transform:rotateY(8deg) scale(1.015)}100%{transform:none}}
+@keyframes relicIn{from{opacity:0;transform:scale(.65) rotate(-7deg)}to{opacity:1;transform:none}}
+@media(max-width:560px){#choices{grid-template-columns:1fr}#choices button.deck-choice{height:154px}.deck-front{display:grid;grid-template-columns:100px 1fr;grid-template-rows:20px auto;gap:5px 10px;align-items:center}.deck-front .deck-art{grid-row:1/3;height:118px}.deck-num{text-align:left}.deck-label{text-align:left}.deck-back svg{max-height:90%}}
+@media(prefers-reduced-motion:reduce){.deck-choice,.deck-inner,.cinematic-reveal,.relic,.ending-verdict{animation:none!important;transition:none!important}}
+</style></head><body><main><header><small>DRAGON MASTERS • CLASS III</small><h1>The Ember Quest</h1><div>Power of the Fire Dragon • Cinematic Card Edition</div></header><section id="questAudio" aria-label="Game audio"><button type="button" id="musicToggle" aria-pressed="false">♫ Enable music</button><button type="button" id="fxToggle" aria-pressed="true">Effects: on</button><label for="questVolume">Volume <input id="questVolume" type="range" min="0" max="100" value="25"></label><button type="button" id="narrationToggle" aria-pressed="false">Narration: off</button><small id="audioMood" role="status">Sound starts when you begin.</small></section><div class="stats" id="stats"></div><div class="inventory" id="inventory"></div><div class="progress" id="progress"></div><section class="panel" id="panel"><div class="scene" id="art" aria-hidden="true">🏰</div><div class="tag" id="tag">Your adventure begins</div><h2 id="title" tabindex="-1">Become a Dragon Master</h2><div id="story"><p>A dark shadow has fallen over the castle. Drake, Rori and their dragons need your help. Every choice matters! Shadow magic restores energy, but its price may change your ending. Discuss each choice with your partner.</p><label for="name">Your Dragon Master name or team name</label><input id="name" maxlength="40" placeholder="Team Firewing"></div><div id="filmTools"><button type="button" id="playChapter">▶ Watch chapter</button><small>Animated story • English subtitles</small></div><div id="castStrip" aria-label="Characters in this scene"></div><div id="feedback" role="status"></div><div id="choices"><button onclick="start()">Begin the quest ⚔</button></div></section><footer>Original classroom adventure inspired by Dragon Masters • No account needed</footer></main><div id="storyMoment" hidden role="dialog" aria-modal="true" aria-labelledby="momentTitle"><div class="moment-card" id="momentCard"><div class="moment-art" id="momentArt" aria-hidden="true"></div><div class="moment-content"><div class="moment-kicker" id="momentKicker"></div><h2 id="momentTitle"></h2><p id="momentResult"></p><div class="moment-stats" id="momentStats"></div><button id="momentContinue" type="button">Continue the story →</button></div></div></div><script>
+const scenes={
+alarm:{"title":"The bell of midnight","art":"🔔","text":"The western gate is failing, but a child is missing in the smoke. You cannot reach both before the next bell.","choices":[["Search for the child while Rori warns the guards.","yard",[0,1,-1],"Silver Bell","The child is safe, but the gate is damaged.",null,-1],["Seal the gate and send a guard to search.","yard",[0,0,0],null,"The gate holds. You must trust the guard.",null,0],["Follow a mysterious whisper promising a shortcut.","yard",[0,-1,2],"Shadow Mark","A cold mark appears on your hand.",null,3]]},
+whispers:{"title":"The voice in the ashes","art":"🔥","text":"A voice in Vulcan’s flames offers you great power in exchange for a memory of your friends. Rori cannot hear it.","choices":[["Tell Rori and refuse the offer.","tower",[0,1,-1],"Ember Crystal","The voice fades, but resisting costs energy.",null,-1],["Ask Vulcan to help you understand the voice.","tower",[0,0,0],null,"You discover that the voice is not Vulcan’s.",null,0],["Accept the power to save the castle.","tower",[0,-1,2],"Shadow Mark","The flames obey, but the voice grows stronger.",null,3]]},
+crypt:{"title":"The forgotten crypt","art":"🕯️","text":"A stone guardian blocks the exit. It asks: What grows stronger when shared, but weaker when kept only for yourself?","choices":[["Trust","library",[0,1,-1],"Guardian Seal","Correct! The guardian bows.",null,-1],["Gold","library",[0,0,-1],null,"The answer is trust. You pass without its seal.",null,0],["Steal the guardian’s seal.","library",[0,-1,2],"Shadow Mark","You escape, but the shadows follow you.",null,3]]},
+watch:{"title":"The watchtower prisoner","art":"🏚️","text":"A trapped messenger admits helping Maldred because he was afraid. He claims to know where the curse began. He begs you to free him.","choices":[["Free him and ask him to guide you.","library",[0,1,-1],"Witness Note","He keeps his promise.",null,-1],["Ask for proof before opening the door.","library",[0,0,0],null,"He shows you a secret map.",null,0],["Leave him and take the shortcut.","library",[0,-1,2],"Shadow Mark","His warning is lost.",null,3]]},
+mirror:{"title":"The mirror of fear","art":"🪞","text":"An enchanted mirror shows the castle falling. It tells you that your friends will abandon you. A secret escape route appears.","choices":[["Name someone you trust to break the illusion.","court",[0,1,-1],"Mirror Shard","The illusion cracks.",null,-1],["Study the vision for clues.","court",[0,0,0],null,"You learn a clue, but feel a chill.",null,0],["Take the escape route alone.","court",[0,-1,2],"Shadow Mark","The route leads back to your disappointed friends.",null,3]]},
+siege:{"title":"The last shelter","art":"🏰","text":"Dark magic surrounds the villagers’ shelter. You can spend dragon energy to protect it or save that energy for the final battle.","choices":[["Spend your energy to protect the shelter.","chamber",[0,1,-3],"Shelter Oath","The people are safe, but your dragon is tired.",null,-1],["Ask villagers to help create a safe route.","chamber",[0,0,0],null,"Together you make a passage.",null,0],["Keep every spark for the final battle.","chamber",[0,-1,2],"Shadow Mark","The guards evacuate the shelter without your help.",null,3]]},
+pact:{"title":"Maldred’s bargain","art":"🔮","text":"Maldred offers to end the attack if you surrender your dragon’s freedom. He promises no one else will be hurt.","choices":[["Refuse and face the danger.","catacomb",[0,1,-1],"Dark Key","The shadow vanishes. You must find another way.",null,-1],["Pretend to agree while searching for clues.","catacomb",[0,0,0],null,"You discover a clue, but the shadow senses your plan.",null,1],["Accept the bargain to stop the attack.","catacomb",[0,-1,2],"Shadow Mark","The castle falls silent. Your dragon begins to lose its will.",null,3]]},
+catacomb:{"title":"The heart of the curse","art":"💎","text":"A black crystal holds the four-headed dragon’s will. Breaking its chains may drain your strength. Taking its power could make you stronger.","choices":[["Combine your friends’ magic to break a chain.","storm",[0,1,-1],"Broken Chain","One chain breaks.",null,-1],["Study the crystal for a weakness.","storm",[0,0,0],null,"You find a weakness in the crystal.",null,0],["Absorb the crystal’s dark power.","storm",[0,-1,2],"Shadow Mark","You gain energy, but the curse begins to bind you.",null,3]]},
+storm:{"title":"The storm above the keep","art":"🌩️","text":"Two towers are in danger. One holds dragon eggs. The other holds the last magical shield. You only have time to reach one.","choices":[["Protect the eggs and trust the guards with the shield.","battle",[0,1,-1],"Dragon Egg Oath","The eggs are safe. The shield is lost.",null,-1],["Save the shield and trust the guards with the eggs.","battle",[0,0,0],"Ancient Shield","The guards move the eggs to safety.",null,0],["Use forbidden magic to reach both towers.","battle",[0,-1,2],"Shadow Mark","Both are safe, but the storm follows your shadow.",null,3]]},
+aftermath:{"title":"The price of victory","art":"⚔️","text":"The four-headed dragon lowers its heads. A shadow still clings to its heart. You can command it with dark magic or risk losing your strength to free it.","choices":[["Free the dragon, even if it costs your last energy.","spell",[0,1,-1],"Free Dragon","The dragon’s eyes clear.",null,-3],["Ask your friends to help weaken the curse.","spell",[0,0,0],"Free Dragon","Together you weaken the curse and free the dragon.",null,0],["Command the dragon with dark magic.","spell",[0,-1,2],"Shadow Crown","The dragon obeys, but its freedom is lost.",null,4]]},
+
+ gate:{title:'The castle alarm',art:'🏰 🔥',text:'A bell rings. A dark dragon circles the castle! Rori calls to you. The villagers are frightened. What will you do first?',choices:[['Help the villagers reach safety.','alarm', [0,2,0],'Shield of Courage','The villagers thank you and give you a shield.'],['Run to find Vulcan.','alarm',[0,0,1],null,'You reach the training yard quickly.'],['Run outside alone.','alarm',[-2,0,0],null,'Falling stones hurt you. Rori pulls you to safety.']]},
+ yard:{title:'Vulcan’s challenge',art:'🐉 🔥',text:'Vulcan is upset. Flames leap from his mouth. Rori needs to help him focus. Which plan is safest?',choices:[['Speak calmly and give him space.','whispers',[0,2,1],'Ember Crystal','Vulcan calms down. A warm crystal glows nearby.'],['Shout at him to stop.','whispers',[-1,0,-1],null,'Vulcan becomes more frightened.'],['Ask Drake and Worm to help.','whispers',[0,1,1],'Earth Rune','Working together helps Vulcan settle.']]},
+ tower:{title:'The tower riddle',art:'🗝️ 📜',text:'A magical door blocks the tower. Read the riddle aloud: I have no mouth, but I roar. I need air, and water can stop me. What am I?',choices:[['Fire','map',[0,1,1],'Fire Rune','Correct! The door opens.'],['A stone','map',[0,0,-1],null,'The answer is fire. The door opens after a hint.'],['The moon','map',[0,0,-1],null,'The answer is fire. The door opens after a hint.']]},
+ map:{title:'Two secret paths',art:'🗺️',text:'Inside the tower, you find a map. A tunnel leads below the castle. A bridge leads to an old watchtower. Discuss which route your team should take.',choices:[['Explore the underground tunnel.','tunnel',[0,0,0],null,'You choose the hidden path.'],['Cross the watchtower bridge.','bridge',[0,0,0],null,'You choose the high path.']]},
+ tunnel:{title:'Worm’s rescue',art:'🐉 💎',text:'The tunnel ends at a deep crack. Drake and Worm are with you. How can Worm use his magic to help?',choices:[['Ask Worm to teleport the team across.','crypt',[0,2,1],'Earth Rune','Worm uses his magic to teleport everyone safely.'],['Ask Worm to fly everyone across.','crypt',[-1,0,0],null,'Worm cannot fly. Drake suggests teleporting instead.'],['Jump across without help.','crypt',[-2,0,0],null,'You slip, but your friends help you.']]},
+ bridge:{title:'The broken bridge',art:'🌉 🐉',text:'The bridge is broken. A rope and a strong wooden beam lie nearby. Your friends are waiting. What is your plan?',choices:[['Work together to secure the beam.','watch',[0,2,0],'Shield of Courage','Your team builds a safe crossing.'],['Ask Worm to teleport everyone.','watch',[0,1,-1],'Earth Rune','Worm brings everyone across safely.'],['Race across the broken boards.','watch',[-2,0,0],null,'A board breaks. Your friends rescue you.']]},
+ library:{title:'Griffith’s secret message',art:'📚 🔮',text:'You find an enchanted scroll left by Griffith: 6 – 9 – 18 – 5. Use A=1, B=2, C=3 and so on. Which word unlocks the scroll? Write the letters on paper first.',choices:[['FIRE','mirror',[0,1,2],'Fire Rune','Correct! The scroll reveals a clue about dark magic.'],['FEAR','mirror',[0,0,-1],null,'The code spells FIRE. You receive a hint.'],['FROG','mirror',[0,0,-1],null,'The code spells FIRE. You receive a hint.']]},
+ court:{title:'The wounded dragon',art:'🐲 💧',text:'A frightened young dragon hides in the courtyard. You could hurry toward the battle, but the dragon needs help.',choices:[['Stay and help the dragon.','siege',[2,2,0],'Healing Gem','The dragon trusts you and shares a healing gem.'],['Ask a friend to help while you search.','siege',[1,1,0],null,'Your team shares the work.'],['Ignore the dragon.','siege',[0,0,1],null,'You save energy, but miss a chance to help.']]},
+ chamber:{title:'The crystal chamber',art:'💎 ✨',text:'Three crystals glow. A message reads: Choose the crystal that joins the strength of fire with the strength of friendship. Which one will you take?',choices:[['A crystal that grows brighter when friends stand together.','pact',[0,2,2],'Unity Crystal','The crystal shines with the power of your team.'],['A crystal that makes only you stronger.','pact',[0,0,2],null,'You gain energy, but the crystal cannot unite the team.'],['A crystal that frightens others.','pact',[0,-1,1],null,'The crystal dims when your friends approach.']]},
+ battle:{title:'The four-headed shadow',art:'🐉 🌩️',text:'Maldred’s dark magic threatens the castle. The four-headed dragon roars. Rori and Drake ask for your plan. The dragon may be under a spell. What should you do?',choices:[['Protect the people and combine the dragons’ magic.','aftermath',[0,2,-2],null,'Your team creates a safe opening.'],['Try to break the spell with the Unity Crystal.','aftermath',[0,1,-1],null,'Your friends gather around you.','Unity Crystal'],['Send Vulcan into battle alone.','aftermath',[-2,0,-2],null,'Vulcan struggles alone. Your team rushes to help.']]},
+ spell:{title:'Your final spell',art:'📜 🔥',text:'Create a spell to break the dark magic. Your spell must include fire, friendship and a promise to protect others. Read your spell to your teammates.',write:true,choices:[['Cast the spell together!','end',[0,1,0],null,'Your voices unite. The dark magic begins to fade.']]}
+};let s={hp:6,courage:2,energy:5,shadow:0,items:[],path:[],name:'',spell:'',node:''};const $=id=>document.getElementById(id);function stats(){ $('stats').innerHTML=[['❤️ Health',s.hp,6],['🛡 Courage',s.courage,10],['🔥 Energy',s.energy,8],['🌑 Shadow',s.shadow,12]].map(([n,v,m])=>`<div class="stat">${n} ${v}/${m}<div class="track"><div class="fill" style="width:${v/m*100}%"></div></div></div>`).join('');$('inventory').textContent='🎒 Items: '+(s.items.join(' • ')||'None yet');$('progress').textContent=s.node&&s.node!=='end'?'Quest stage '+(s.path.length+1)+' of 19':''}function start(){s={hp:6,courage:2,energy:5,shadow:0,items:[],path:[],name:$('name').value.trim()||'Dragon Master',spell:'',node:''};render('gate')}function render(id,msg=''){s.node=id;stats();$('feedback').textContent='';if(msg){let d=document.createElement('div');d.className='feedback';d.textContent=msg;$('feedback').append(d)}if(id==='end'){end();return}let a=scenes[id];$('art').textContent=a.art;$('tag').textContent='Chapter '+(s.path.length+1);$('title').textContent=a.title;$('story').textContent=a.text;if(a.write){let t=document.createElement('textarea');t.id='spellText';t.rows=4;t.placeholder='Fire and friendship, shine so bright…';t.setAttribute('aria-label','Write your spell');$('story').append(document.createElement('br'),t)}$('choices').replaceChildren();a.choices.forEach((c,i)=>{let b=document.createElement('button');b.textContent=String.fromCharCode(65+i)+'. '+c[0]+(c[5]&&!s.items.includes(c[5])?' (requires '+c[5]+')':'');b.disabled=!!(c[5]&&!s.items.includes(c[5]));b.onclick=()=>choose(c,a);$('choices').append(b)});$('title').focus({preventScroll:true})}function choose(c,a){
+ if(storyPending)return;
+ if(a.write){let t=$('spellText').value.trim();if(!t){$('feedback').textContent='Write at least one sentence for your spell first.';return}s.spell=t}
+ const before=[s.hp,s.courage,s.energy,s.shadow], prior=s.items.slice(), node=s.node;
+ s.path.push({title:a.title,choice:c[0]});
+ s.hp=Math.max(0,Math.min(6,s.hp+c[2][0]));s.courage=Math.max(0,Math.min(10,s.courage+c[2][1]));s.energy=Math.max(0,Math.min(8,s.energy+c[2][2]));s.shadow=Math.max(0,Math.min(12,s.shadow+(c[6]||0)));
+ if(c[3]&&!s.items.includes(c[3]))s.items.push(c[3]);
+ let msg=c[4];if(s.hp===0){s.hp=2;msg+=' Your friends help you recover two health points.'}
+ const delta=[s.hp,s.courage,s.energy,s.shadow].map((n,i)=>n-before[i]);
+ storyPending={next:c[1],msg};
+ showStoryMoment(node,c,delta,msg,s.items.filter(i=>!prior.includes(i)));
+}
+function end(){
+ const crown=s.items.includes('Shadow Crown'),freed=s.items.includes('Free Dragon');
+ const kind=crown||s.shadow>=9?'crown':s.shadow>=5?'cost':s.courage>=8&&freed?'legend':s.courage>=5?'guardian':'apprentice';
+ const outcomes={
+ legend:{title:'Legend of the Fire Dragon',rank:'HEROIC VICTORY',icon:'🏆',castle:'The castle is safe. Maldred retreats, and the people celebrate.',dragon:'The four-headed dragon is free. It rises into the golden sky.',self:'You resisted the shadow and proved your courage.',why:'You finished with at least 8 Courage, fewer than 5 Shadow points, and freed the dragon.',lesson:'True strength comes from courage, trust and protecting others.'},
+ guardian:{title:'Guardians of the Castle',rank:'VICTORY',icon:'🛡️',castle:'The castle survives the attack. The guards begin rebuilding.',dragon:freed?'The four-headed dragon is free and leaves peacefully.':'The dragon retreats; its freedom remains uncertain.',self:'You stood with your friends, though your courage could grow.',why:'You finished with at least 5 Courage and fewer than 5 Shadow points, but did not meet every heroic victory requirement.',lesson:'Teamwork protects people. Courage can grow with practice.'},
+ apprentice:{title:'The Brave Apprentice',rank:'SURVIVED — MORE TRAINING NEEDED',icon:'🕯️',castle:'Your friends help defend the castle. Repairs and training lie ahead.',dragon:freed?'The four-headed dragon is free, thanks to the final decision.':'The dragon retreats; its freedom remains uncertain.',self:'You survive the quest and learn from difficult choices.',why:'Your final Courage was below 5 and your Shadow was below 5.',lesson:'Ask for help, protect your friends and try a different path.'},
+ cost:{title:'Victory at a Cost',rank:'BITTERSWEET VICTORY',icon:'🌘',castle:'The attack ends, but a strange darkness lingers over the castle.',dragon:freed?'You freed the dragon, but dark magic still follows you.':'The dragon retreats, but its curse may remain.',self:'You used enough forbidden magic that its influence remains.',why:'You finished with 5–8 Shadow points without claiming the Shadow Crown.',lesson:'A quick victory may have a lasting price.'},
+ crown:{title:'The Shadow Crown',rank:'DARK ENDING',icon:'👑',castle:'The castle survives, but its celebration is silent. Dark magic remains.',dragon:crown?'The four-headed dragon obeys your commands instead of living freely.':freed?'You freed the dragon, but your own shadow has grown dangerously powerful.':'The dragon is still threatened by the curse.',self:crown?'You chose to command the dragon with forbidden magic.':'The shadow has gained great power over you.',why:crown?'You chose to control the dragon in The Price of Victory. This unlocks the dark ending regardless of your Shadow score.':'You finished with 9 or more Shadow points.',lesson:'Power is not the same as freedom or victory.'}
+ };
+ const o=outcomes[kind], art=$('art');art.dataset.ending=kind;art.textContent=o.icon;
+ $('tag').textContent='Quest complete • '+o.rank;$('title').textContent=o.title;$('story').replaceChildren();
+ const verdict=document.createElement('section');verdict.className='ending-verdict '+kind;
+ function line(parent,tag,value,cls){const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;parent.append(n);return n}
+ line(verdict,'div',o.rank,'ending-rank');line(verdict,'h3',s.name+', your adventure is complete.');
+ for(const [label,value] of [['The castle',o.castle],['The dragon',o.dragon],['Your Dragon Master',o.self]]){const box=document.createElement('div');box.className='ending-fate';line(box,'strong',label);line(box,'p',value);verdict.append(box)}
+ line(verdict,'h3','Why did you get this ending?');line(verdict,'p',o.why);
+ const totals=document.createElement('div');totals.className='ending-totals';for(const v of ['Health '+s.hp+'/6','Courage '+s.courage+'/10','Energy '+s.energy+'/8','Shadow '+s.shadow+'/12'])line(totals,'span',v);verdict.append(totals);
+ const key=s.path.filter(x=>['Maldred’s bargain','The heart of the curse','The price of victory','The voice in the ashes'].includes(x.title));
+ if(key.length){line(verdict,'h3','Choices that shaped your journey');const list=document.createElement('ul');key.forEach(x=>line(list,'li',x.title+': '+x.choice));verdict.append(list)}
+ line(verdict,'p',o.lesson,'ending-lesson');$('story').append(verdict);
+ line($('story'),'h3','Your magical spell');line($('story'),'p',s.spell);
+ line($('story'),'h3','Discuss with your team');const l=document.createElement('ol');['Which choice helped your team the most?','What would you do differently next time?','When did forbidden magic have a hidden cost?'].forEach(v=>line(l,'li',v));$('story').append(l);
+ const d=document.createElement('details');line(d,'summary','Review all '+s.path.length+' adventure choices');s.path.forEach(v=>line(d,'p',v.title+': '+v.choice));$('story').append(d);
+ $('choices').replaceChildren();[['Print or save your results',()=>window.print()],['Play again — choose a new path',()=>location.reload()]].forEach(([t,f])=>{const btn=document.createElement('button');btn.textContent=t;btn.onclick=f;$('choices').append(btn)});
+ $('title').focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'});
+}
+stats();
+// Decorative motion only; all quest logic and saved results remain unchanged.
+(function(){
+ const field=document.createElement('div');field.className='ember-field';field.setAttribute('aria-hidden','true');
+ for(let i=0;i<25;i++){const p=document.createElement('i');p.style.cssText='--x:'+((i*37+11)%100)+'%;--size:'+(2+i%4)+'px;--duration:'+(8+i%7)+'s;--delay:-'+(i*.61)+'s;--drift:'+((i%2?1:-1)*(20+i%5*12))+'px';field.append(p)}
+ document.body.prepend(field);
+ const art=document.getElementById('art');
+ function decorate(){if(art.querySelector('.scene-symbol'))return;const span=document.createElement('span');span.className='scene-symbol';span.textContent=art.textContent;art.replaceChildren(span)}
+ new MutationObserver(decorate).observe(art,{childList:true});decorate();
+ const title=document.getElementById('title');new MutationObserver(()=>{for(const el of [title,document.getElementById('story')]){el.style.animation='none';void el.offsetWidth;el.style.animation=''}}).observe(title,{childList:true});
+})();
+
+(function(){
+ const art=document.getElementById('art'), title=document.getElementById('title');
+ const realms={alarm:["siege","THE BELL OF MIDNIGHT"],whispers:["fire","THE VOICE IN THE ASHES"],crypt:["cave","THE FORGOTTEN CRYPT"],watch:["tower","THE WATCHTOWER PRISONER"],mirror:["magic","THE MIRROR OF FEAR"],siege:["siege","THE LAST SHELTER"],pact:["magic","MALDRED’S BARGAIN"],catacomb:["cave","THE HEART OF THE CURSE"],storm:["battle","THE STORM ABOVE THE KEEP"],aftermath:["battle","THE PRICE OF VICTORY"],gate:['siege','THE CASTLE UNDER SIEGE'],yard:['fire','VULCAN’S FIRE'],tower:['tower','THE SEALED TOWER'],map:['tower','THE HIDDEN PATHS'],tunnel:['cave','BENEATH THE CASTLE'],bridge:['bridge','THE SHATTERED CROSSING'],library:['magic','THE FORBIDDEN SCROLL'],court:['siege','THE SILENT COURTYARD'],chamber:['magic','THE CRYSTAL CHAMBER'],battle:['battle','MALDRED’S SHADOW'],spell:['magic','THE FINAL INCANTATION'],end:['dawn','THE FATE OF THE CASTLE']};
+ function scenery(){
+  if(art.querySelector('.dark-landscape'))return;
+  const symbol=art.querySelector('.scene-symbol');if(!symbol)return;
+  const [realm,caption]=realms[s.node]||['siege','THE SHADOW DESCENDS'];
+  art.dataset.realm=realm;
+  const palettes={siege:['#17192e','#793b3d','#e4a375'],fire:['#24162a','#9b422c','#ffc174'],tower:['#131a30','#4a415b','#c2b2c8'],cave:['#0b111c','#183b42','#75c3c2'],bridge:['#101628','#4b425b','#c6b8d7'],magic:['#181329','#533451','#d7a2e8'],battle:['#170e20','#902d3d','#f89b67'],dawn:['#2a2543','#94604c','#ffe0a6']};
+  const [top,bottom,moon]=palettes[realm];
+  const dragon='<path d="M390 105 Q365 81 337 86 L299 65 309 91 269 105 321 108 344 128 371 121 394 137 420 120 445 125 466 103 510 98 484 81 490 60 452 86 426 91 413 77 410 92 401 79Z" fill="#100e1a" stroke="#211525" stroke-width="2"/><path d="M395 127 Q376 146 348 143 Q378 158 405 136" fill="#100e1a"/>';
+  const castle='<path d="M28 245V149H39V134H51V149H64V134H76V149H88V245 M88 245V183H118V124H129V109H142V124H155V109H168V124H181V245 M181 245V190H209V245 M580 245V177H610V113H621V99H633V113H646V99H658V113H669V245 M669 245V193H697V148H710V133H724V148H737V133H750V148H763V245" fill="#0c0e19" stroke="#29202d" stroke-width="2"/><g fill="'+moon+'" opacity=".65"><path d="M49 164h7v19h-7zM140 139h8v20h-8zM632 129h8v20h-8zM724 163h7v19h-7z"/></g>';
+  const cave='<path d="M0 0H800V65L735 49 680 120 621 37 542 82 471 18 391 67 312 22 236 95 164 38 100 112 49 46 0 85Z M0 250V102L80 190 142 151 190 250ZM800 250V90L720 176 667 145 601 250Z" fill="#0b101b"/><g fill="'+moon+'" opacity=".5"><path d="M100 235l21-55 19 55zM674 230l17-60 24 60zM630 240l13-34 15 34z"/></g>';
+  const bridge='<path d="M0 195H245L355 216 440 198 800 195V209L440 212 355 230 245 209H0Z" fill="#1c1724"/><path d="M0 196Q200 116 355 218M440 199Q600 132 800 196" stroke="#a17a64" stroke-width="2" fill="none"/>';
+  const runes='<g class="rune-ring" fill="none" stroke="'+moon+'" opacity=".35"><circle cx="400" cy="125" r="93" stroke-dasharray="4 8"/><circle cx="400" cy="125" r="79"/><path d="M400 35L478 170H322Z M400 215L322 80H478Z"/></g>';
+  const landscape='<svg class="dark-landscape" viewBox="0 0 800 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ds" x2="0" y2="1"><stop stop-color="'+top+'"/><stop offset="1" stop-color="'+bottom+'"/></linearGradient><radialGradient id="dg"><stop stop-color="'+moon+'" stop-opacity=".6"/><stop offset="1" stop-color="'+moon+'" stop-opacity="0"/></radialGradient></defs><rect width="800" height="250" fill="url(#ds)"/><circle cx="620" cy="62" r="98" fill="url(#dg)"/><circle cx="620" cy="62" r="33" fill="'+moon+'" opacity=".75"/><g class="cloud-bank" fill="#0e1121" opacity=".55"><path d="M-80 42Q40 12 120 37T350 32T580 45T880 24V51Q680 75 500 52T200 68T-80 60Z"/><path d="M-80 82Q50 57 150 81T360 72T580 87T880 64V93Q680 110 500 97T200 108T-80 100Z"/></g><path d="M0 180L102 85 175 158 285 74 365 159 480 91 550 161 685 74 800 160V250H0Z" fill="#222032"/><path d="M0 210L95 153 190 205 310 148 430 206 540 160 690 207 800 152V250H0Z" fill="#151723"/>'+(['cave','magic'].includes(realm)?cave:realm==='bridge'?bridge:castle)+(['siege','fire','battle'].includes(realm)?'<g class="wing-shadow">'+dragon+(realm==='battle'?'<g transform="translate(90,-13) scale(.64)">'+dragon+'</g>':'')+'</g>':'')+(realm==='magic'?runes:'')+(realm==='battle'?'<path d="M713 5L675 50 699 52 656 104 668 63 645 59Z" fill="#e9c3b0" opacity=".6"/>':'')+'<path d="M0 235Q200 211 400 237T800 231V250H0Z" fill="#090b13"/></svg>';
+  art.insertAdjacentHTML('afterbegin',landscape);
+  const mist=document.createElement('div');mist.className='mist';art.append(mist);
+  const cap=document.createElement('span');cap.className='scene-caption';cap.textContent=caption;art.append(cap);
+ }
+ new MutationObserver(scenery).observe(art,{childList:true});scenery();
+})();
+
+(function(){
+const A=window.AudioContext||window.webkitAudioContext, toggle=document.getElementById('musicToggle'), fx=document.getElementById('fxToggle'), volume=document.getElementById('questVolume'), mood=document.getElementById('audioMood');
+if(!A){toggle.disabled=fx.disabled=true;mood.textContent='Audio is unavailable in this browser.';return}
+let ctx,master,musicBus,fxBus,drone,shade,droneGain,shadeGain,filter,timer,step=0,on=false,effects=true,chosen=false,lastNode='',lastShadow=0,decisionDanger=false;
+const hz=n=>440*Math.pow(2,(n-69)/12);
+function init(){if(ctx)return;ctx=new A();master=ctx.createGain();master.gain.value=Number(volume.value)/100*.55;master.connect(ctx.destination);musicBus=ctx.createGain();musicBus.gain.value=0;musicBus.connect(master);fxBus=ctx.createGain();fxBus.gain.value=effects?1:0;fxBus.connect(master);filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=470;filter.Q.value=.6;filter.connect(musicBus);drone=ctx.createOscillator();drone.type='triangle';drone.frequency.value=hz(38);droneGain=ctx.createGain();droneGain.gain.value=.075;drone.connect(droneGain).connect(filter);drone.start();shade=ctx.createOscillator();shade.type='sine';shade.frequency.value=hz(45);shadeGain=ctx.createGain();shadeGain.gain.value=.02;shade.connect(shadeGain).connect(filter);shade.start();timer=setInterval(tick,780)}
+function tone(note,duration,amp,type='sine',bus=musicBus,when=0){if(!ctx||ctx.state!=='running')return;const t=ctx.currentTime+when,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=hz(note);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),t+.045);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g).connect(bus);o.start(t);o.stop(t+duration+.04)}
+function state(){const shadow=Number(s.shadow)||0,node=s.node||'',crowned=s.items.includes('Shadow Crown');return {shadow,node,level:crowned||shadow>=9?3:shadow>=5?2:shadow>0?1:0,battle:['battle','storm','aftermath'].includes(node)||document.getElementById('momentCard')?.dataset.tone==='danger'&&!document.getElementById('storyMoment')?.hidden,hero:node==='end'&&shadow<5&&!crowned}}
+function sync(){if(!ctx)return;const v=state(),t=ctx.currentTime,light=v.hero||(!v.battle&&v.level===0);drone.frequency.setTargetAtTime(hz(light?48:v.battle?33:38),t,.8);shade.frequency.setTargetAtTime(hz(light?55:v.level===3?44:v.level===2?39:45),t,.8);droneGain.gain.setTargetAtTime(light?.025:.065,t,.7);shadeGain.gain.setTargetAtTime(light?.012:.022+v.level*.018,t,.7);filter.frequency.setTargetAtTime(light?1150:420+v.level*140+(v.battle?220:0),t,.7);mood.textContent=!on?'Music muted.':v.hero?'Soundscape: hopeful dawn':v.level===3?'Soundscape: consumed by shadows':v.battle?'Soundscape: the storm of battle':v.level===2?'Soundscape: rising corruption':v.level===1?'Soundscape: a shadow approaches':'Soundscape: enchanted woodland';}
+function tick(){if(!on||!ctx||ctx.state!=='running'||document.hidden)return;const v=state();const light=v.hero||(!v.battle&&v.level===0);const motifs=v.hero?[72,76,79,81,79,76,74,72]:v.level===3?[50,0,56,51,0,44,51,0]:v.battle?[50,53,57,50,48,51,55,48]:v.level===2?[50,0,53,51,0,46,53,0]:v.level===1?[62,65,69,65,63,0,60,0]:[72,76,79,76,74,77,81,77,76,79,84,79,74,72,67,0];const n=motifs[step%motifs.length];if(n){tone(n,light?1.2:1.9,light?.065:.055,'sine');if(light)tone(n+12,.36,.013,'sine',musicBus,.025)}if(light){const roots=[48,53,57,55],root=roots[Math.floor(step/4)%4];if(step%4===0){tone(root,2.8,.045,'triangle');tone(root+7,2.4,.025,'sine')}if(step%2===0)tone(root+12,.9,.024,'triangle',musicBus,.27)}else if(step%4===0)tone(38,2.4,.035,'triangle');if(v.battle||v.level===3){tone(28,.24,.08,'sine');if(step%2===0)tone(31,.18,.045,'triangle',musicBus,.36)}step++}
+async function setMusic(value){on=value;toggle.setAttribute('aria-pressed',String(on));toggle.textContent=on?'♫ Music: on':'♫ Music: off';if(on){try{init();await ctx.resume();musicBus.gain.setTargetAtTime(.65,ctx.currentTime,.25);sync();if(ctx.state!=='running')mood.textContent='Tap music again to enable audio.'}catch(e){on=false;toggle.setAttribute('aria-pressed','false');toggle.textContent='♫ Enable music';mood.textContent='Sound could not start. Tap to retry.'}}else if(ctx){musicBus.gain.setTargetAtTime(0,ctx.currentTime,.15);mood.textContent='Music muted.'}}
+toggle.addEventListener('click',()=>{chosen=true;setMusic(!on)});fx.addEventListener('click',()=>{effects=!effects;fx.setAttribute('aria-pressed',String(effects));fx.textContent='Effects: '+(effects?'on':'off');if(ctx)fxBus.gain.setTargetAtTime(effects?1:0,ctx.currentTime,.05)});volume.addEventListener('input',()=>{if(ctx)master.gain.setTargetAtTime(Number(volume.value)/100*.55,ctx.currentTime,.1)});
+document.getElementById('choices').addEventListener('click',e=>{if(!e.target.closest('button')||e.target.disabled)return;if(!s.node&&!chosen)setMusic(true);else if(effects&&!ctx){try{init();ctx.resume();fxBus.gain.value=1}catch(e){}}},true);
+new MutationObserver(()=>{const v=state();if(v.node===lastNode&&v.shadow===lastShadow)return;if(ctx){sync();if(effects&&ctx.state==='running'){if(v.shadow>lastShadow){tone(46,.8,.12,'triangle',fxBus);tone(52,1.1,.07,'sine',fxBus,.1)}else{tone(69,.65,.08,'sine',fxBus);tone(76,.9,.045,'sine',fxBus,.12)}}}lastNode=v.node;lastShadow=v.shadow}).observe(document.getElementById('title'),{childList:true});
+new MutationObserver(()=>{if(ctx&&on)sync()}).observe(document.getElementById('storyMoment'),{attributes:true,attributeFilter:['hidden']});
+document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(on||effects)ctx.resume().catch(()=>{})});
+})();
+
+(function(){
+const art=$('art');
+function decorateEnding(){
+ const k=art.dataset.ending;if(!k||art.querySelector('.ending-art'))return;
+ const symbol=art.querySelector('.scene-symbol');if(!symbol)return;
+ const theme={legend:['#26344f','#d59342','#ffe3a1','THE DRAGON FLIES FREE'],guardian:['#172c40','#527e90','#cde7e5','THE CASTLE STANDS'],apprentice:['#212437','#6e5b55','#e5bb83','A NEW JOURNEY AWAITS'],cost:['#17152e','#5b3767','#bd96e1','THE SHADOW REMAINS'],crown:['#100c20','#60263e','#d28ab8','THE PRICE OF FORBIDDEN POWER']}[k];
+ const [sky,horizon,light,caption]=theme;
+ const dragon='<path d="M400 105 Q375 80 347 86L302 65 315 96 270 105 323 112 354 130 379 118 405 139 431 122 454 128 474 105 515 93 478 85 482 62 446 87 425 91 417 76 410 90 401 79Z M400 130Q380 151 345 143Q379 165 410 138Z" fill="#111420" stroke="'+light+'" stroke-opacity=".35"/>';
+ let particles='';for(let i=0;i<32;i++){const x=(i*73+17)%800,y=(i*47+11)%230;particles+='<circle class="ending-particle" cx="'+x+'" cy="'+y+'" r="'+(1+i%3)+'" fill="'+light+'" style="animation-delay:-'+(i*.23)+'s"/>'}
+ const rays=k==='legend'?'<g class="ending-ray" fill="'+light+'" opacity=".45"><path d="M400 120L30 0H130Z M400 120L290 0H360Z M400 120L590 0H700Z M400 120L800 110V180Z"/></g>':'';
+ const shadows=k==='crown'||k==='cost'?'<g class="ending-shadow" fill="#140e24"><path d="M0 0Q160 70 80 165T190 300H0Z M800 0Q620 70 710 165T610 300H800Z"/></g>':'';
+ const svg='<svg class="ending-art" viewBox="0 0 800 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="endSky" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset="1" stop-color="'+horizon+'"/></linearGradient><radialGradient id="endHalo"><stop stop-color="'+light+'" stop-opacity=".7"/><stop offset="1" stop-color="'+light+'" stop-opacity="0"/></radialGradient></defs><rect width="800" height="250" fill="url(#endSky)"/><circle class="ending-ray" cx="400" cy="115" r="150" fill="url(#endHalo)"/>'+rays+'<path d="M0 185L100 90 200 180 300 120 450 192 620 90 800 180V250H0Z" fill="#232337"/><path d="M0 250V175H24V158H40V175H56V158H72V175H90V212H115V145H130V128H145V145H160V128H175V145H190V250 M610 250V175H625V159H640V175H655V159H670V175H685V212H710V145H725V128H740V145H755V128H770V145H785V250" fill="#11131e"/><g fill="'+light+'" opacity=".8"><path d="M42 190h7v15h-7zM146 160h7v16h-7zM640 190h7v15h-7zM741 160h7v16h-7z"/></g><g class="ending-dragon">'+dragon+'</g>'+shadows+particles+'</svg>';
+ art.insertAdjacentHTML('afterbegin',svg);
+ const cap=art.querySelector('.scene-caption');if(cap)cap.textContent=caption;
+}
+new MutationObserver(decorateEnding).observe(art,{childList:true});decorateEnding();
+})();
+
+let storyPending=null;
+const castNames={gate:['Drake','Rori'],alarm:['Rori'],yard:['Rori','Vulcan'],whispers:['Vulcan','Rori'],tower:['Drake'],map:['Drake','Rori'],tunnel:['Drake','Worm'],crypt:['Worm'],bridge:['Drake','Worm'],watch:['Rori'],library:['Griffith'],mirror:['Drake'],court:['Young dragon'],siege:['Rori','Vulcan'],chamber:['Drake','Rori'],pact:['Maldred'],catacomb:['Worm','Vulcan'],storm:['Rori','Vulcan'],battle:['Maldred','Four-headed dragon','Vulcan','Worm'],aftermath:['Four-headed dragon','Rori'],spell:['Drake','Rori','Vulcan','Worm']};
+function dragonShape(color,eye,small=false){return '<g><path d="M76 91Q37 86 17 63Q28 99 61 108" fill="none" stroke="'+color+'" stroke-width="12" stroke-linecap="round"/><path d="'+(small?'M70 74L47 48 58 88M95 74L113 48 110 90':'M71 75L25 21 35 70 13 91 65 89M99 74L145 22 136 68 155 92 104 90')+'" fill="'+color+'" stroke="#171321" stroke-width="2"/><ellipse cx="85" cy="89" rx="34" ry="27" fill="'+color+'"/><path d="M90 83Q105 50 119 42L132 34 135 48 147 55 132 67 111 68 104 95Z" fill="'+color+'" stroke="#171321" stroke-width="2"/><path d="M119 43L115 28 130 39M135 49L148 40 144 55" fill="#e6c88e"/><circle cx="133" cy="55" r="3.2" fill="'+eye+'"/><path d="M63 106L54 122H78L86 108M99 108L104 123H125L116 102" fill="'+color+'"/></g>'}
+function portrait(name){
+ const dragons={'Vulcan':['#b94b32','#ffd478'],'Worm':['#857057','#e4bf83'],'Young dragon':['#6b8e75','#d9edbb'],'Four-headed dragon':['#715183','#efb8ff']};
+ let art='';
+ if(dragons[name]){const [col,eye]=dragons[name];art='<g transform="translate(-6,-1) scale(.65)">'+dragonShape(col,eye,name==='Worm')+'</g>';if(name==='Four-headed dragon')art='<g fill="'+col+'" stroke="#2b1833" stroke-width="2"><ellipse cx="50" cy="75" rx="28" ry="19"/>'+[19,39,61,81].map((x,i)=>'<path d="M50 73Q'+x+' 59 '+x+' 38" stroke="'+col+'" stroke-width="9" fill="none"/><path d="M'+(x-8)+' 39l3-13 6 7 7-6 5 14-7 7-10-1z"/><circle cx="'+(x+3)+'" cy="39" r="2" fill="'+eye+'"/>').join('')+'</g>'}
+ else {const v={Drake:['#a97852','#6c442e','#527b54'],Rori:['#e8b18b','#a64929','#a43e38'],Griffith:['#d7b794','#c3c0b5','#4a6680'],Maldred:['#b99aa7','#281c30','#52345d']}[name]||['#d3a37d','#574136','#675348'];art='<path d="M12 100Q16 70 34 66H66Q84 70 88 100" fill="'+v[2]+'"/><path d="M29 44Q25 9 50 8Q78 9 74 45L69 65 29 65Z" fill="'+v[1]+'"/><ellipse cx="50" cy="42" rx="20" ry="25" fill="'+v[0]+'"/><path d="M28 38Q30 10 51 15Q68 14 72 35L60 27 53 33 42 24Z" fill="'+v[1]+'"/><path d="M40 43h5m10 0h5" stroke="#292331" stroke-width="2.4" stroke-linecap="round"/><path d="M45 54Q50 57 55 54" stroke="#704b43" fill="none"/>'+(name==='Griffith'?'<path d="M32 50Q50 70 68 50L60 80 50 88 40 80Z" fill="#c3c0b5"/>':name==='Maldred'?'<path d="M22 52Q14 20 50 3Q87 21 77 52L66 30 50 15 33 30Z" fill="#33233f"/>':'')}
+ return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="9" fill="#292438"/><circle cx="50" cy="46" r="37" stroke="#b68b58" fill="#433149" stroke-width="1"/>'+art+'</svg>'
+}
+function choiceIcon(c){const t=c[0].toLowerCase();if((c[6]||0)>0)return 'shadow';if(/fire|flame|vulcan/.test(t))return 'fire';if(/worm|teleport/.test(t))return 'portal';if(/dragon|egg/.test(t))return 'dragon';if(/rune|crystal|spell|code|trust|mirror/.test(t))return 'gem';if(/protect|help|free|guard|friend/.test(t))return 'shield';return 'path'}
+function token(kind,color='#eac583'){const shapes={shadow:'<path d="M50 9Q15 47 36 78Q50 91 65 78Q86 56 50 9Z" fill="#8e54bb"/><path d="M50 27Q35 53 50 72Q68 54 50 27Z" fill="#d6a9fc"/>',fire:'<path d="M51 7Q67 36 64 43Q77 38 81 62Q84 90 50 94Q16 88 21 65Q24 48 39 35Q37 58 48 57Q57 44 51 7Z" fill="#f19a4a"/><path d="M50 53Q72 81 50 88Q29 80 50 53Z" fill="#fff0ac"/>',portal:'<ellipse cx="50" cy="50" rx="29" ry="39" fill="none" stroke="#72c9d5" stroke-width="9"/><ellipse cx="50" cy="50" rx="17" ry="28" fill="#487c9b"/>',gem:'<path d="M50 8L82 35 72 78 50 92 28 78 18 35Z" fill="#8baec9" stroke="#d5e8f4" stroke-width="3"/><path d="M50 8L50 92 18 35 82 35Z" fill="none" stroke="#d5e8f4"/>',shield:'<path d="M50 8L83 21V52Q79 78 50 92Q21 78 17 52V21Z" fill="#b79855" stroke="#f3db9c" stroke-width="3"/><path d="M50 25V70M32 46H68" stroke="#f3db9c" stroke-width="7"/>',path:'<path d="M10 86L45 53 30 36 51 10 71 36 58 53 90 86" fill="none" stroke="#c9ab77" stroke-width="11" stroke-linecap="round"/>',dragon:'<g transform="scale(.59) translate(4,15)">'+dragonShape('#ab7045','#ffe2a6')+'</g>'};return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#211c30"/><circle cx="50" cy="50" r="42" fill="none" stroke="'+color+'" opacity=".4"/>'+(shapes[kind]||shapes.path)+'</svg>'}
+const locations={
+ gate:'<path d="M55 240V90H73V67H96V90H118V67H140V90H158V240M642 240V90H660V67H682V90H704V67H727V90H745V240" fill="#14121d" stroke="#926443"/><path d="M158 240V165H642V240" fill="#17141e"/><path d="M365 240V195Q400 147 435 195V240" fill="#a75b38"/>',
+ alarm:'<g transform="translate(400 95)" class="loc-motion"><path d="M-25 35Q-40 24-25 11L-18-25Q0-50 18-25L25 11Q40 24 25 35Z" fill="#b78b51"/><circle cy="40" r="8" fill="#e1b779"/></g>',
+ yard:'<g transform="translate(485 92) scale(.9)" class="loc-motion">'+dragonShape('#a94c34','#ffdb85')+'</g>',
+ whispers:'<path class="loc-motion" d="M310 230Q262 145 345 85Q315 152 390 155Q438 90 410 25Q520 108 495 190L470 230Z" fill="#dd703c" opacity=".6"/>',
+ tower:'<path d="M280 240V75L400 20 520 75V240Z" fill="#211d2e" stroke="#8b6b55" stroke-width="4"/><path d="M352 240V147Q400 92 448 147V240Z" fill="#0f1321" stroke="#b48f55" stroke-width="3"/>',
+ map:'<path d="M245 45L545 35 565 205 255 218Z" fill="#b8a076" opacity=".75"/><path class="loc-motion" d="M295 175L367 119 440 153 513 65" stroke="#593c38" stroke-dasharray="9 8" stroke-width="5" fill="none"/>',
+ tunnel:'<path d="M0 0H800V90L680 70 570 110 450 35 330 95 220 45 90 115 0 65Z" fill="#10131b"/><path d="M300 250L360 120 420 250M570 250L620 145 670 250" fill="#559c9a" opacity=".55"/>',
+ crypt:'<path d="M275 240V110Q400 10 525 110V240Z" fill="#211f2b" stroke="#928070" stroke-width="5"/><path d="M340 240V145H460V240Z" fill="#3f3945"/><circle class="loc-motion" cx="400" cy="90" r="18" fill="#78d3d2"/>',
+ bridge:'<path d="M0 196L315 182 345 207M455 207L495 182 800 196" stroke="#b18b62" stroke-width="13" fill="none"/><path d="M0 195Q190 90 345 207M455 207Q610 90 800 195" stroke="#82725c" stroke-width="4" fill="none"/>',
+ watch:'<path d="M335 245V68H355V47H375V68H425V47H445V68H465V245Z" fill="#2a2633" stroke="#86715c"/><path d="M375 105H425V170H375Z" fill="#d0a269"/><path d="M384 105V170M400 105V170M416 105V170" stroke="#282331" stroke-width="6"/>',
+ library:'<g fill="#3c2b30" stroke="#a47c50"><path d="M40 45H240V235H40Z M560 45H760V235H560Z"/><path d="M40 105H240M40 170H240M560 105H760M560 170H760"/></g>'+Array.from({length:12},(_,i)=>'<rect x="'+(50+i%6*29+(i>=6?520:0))+'" y="61" width="20" height="40" fill="'+['#9a654c','#666d79','#9c8759'][i%3]+'"/>').join(''),
+ mirror:'<ellipse cx="400" cy="125" rx="98" ry="111" fill="#a47b50"/><ellipse cx="400" cy="125" rx="86" ry="99" fill="#433851" stroke="#e0b5cb"/><path class="loc-motion" d="M340 175L447 58M365 200L475 90" stroke="#c1a7d0" stroke-width="5" opacity=".45"/>',
+ court:'<path d="M80 230H720M160 230V70M640 230V70" stroke="#8a7661" stroke-width="8"/><g transform="translate(310 108) scale(.75)">'+dragonShape('#72957b','#e5e4ac',true)+'</g>',
+ siege:'<path d="M180 230V125L400 42 620 125V230Z" fill="#25252f" stroke="#b9955b" stroke-width="3"/><path d="M360 230V155H440V230" fill="#c39251"/>',
+ chamber:'<g class="loc-motion" fill="#aa80d6" stroke="#f0d1ff" stroke-width="2"><path d="M240 215L275 100 310 215Z M355 215L400 40 445 215Z M490 215L525 100 560 215Z"/></g>',
+ pact:'<g transform="translate(343 35) scale(1.15)">'+portrait('Maldred').replace(/^<svg[^>]*>|<\/svg>$/g,'')+'</g>',
+ catacomb:'<path d="M400 25L480 95 450 205 400 230 350 205 320 95Z" fill="#55346e" stroke="#c69beb" stroke-width="3"/><g stroke="#a9a0aa" stroke-width="6" fill="none"><path d="M240 40L555 222M560 40L245 222"/></g>',
+ storm:'<path class="loc-motion" d="M640 0L590 85H625L565 175 605 80H575Z" fill="#ead1ad" opacity=".65"/>',
+ battle:'<g transform="translate(310 52) scale(1.8)">'+dragonShape('#573952','#edb6ff')+'</g>',
+ aftermath:'<g transform="translate(285 57) scale(1.35)">'+dragonShape('#79648a','#dfb9ec')+'</g>',
+ spell:'<g class="loc-motion" fill="none" stroke="#e9c182" opacity=".65"><circle cx="400" cy="125" r="100"/><circle cx="400" cy="125" r="83" stroke-dasharray="8 9"/><path d="M400 35L478 172H322Z M400 215L322 80H478Z"/></g>'
+};
+function sceneExtras(){
+ const id=s.node,art=$('art'),strip=$('castStrip');
+ if(id==='end'){strip.replaceChildren();return}
+ if(!art.querySelector('.story-location')&&locations[id]&&art.querySelector('.scene-symbol')){art.insertAdjacentHTML('beforeend','<svg class="story-location" viewBox="0 0 800 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+locations[id]+'</svg>')}
+ strip.replaceChildren();for(const name of castNames[id]||['Drake','Rori','Vulcan']){const d=document.createElement('div');d.className='cast-card';d.innerHTML=portrait(name);const label=document.createElement('span');label.textContent=name;d.append(label);strip.append(d)}
+ const choices=scenes[id]?.choices||[];Array.from($('choices').children).forEach((btn,i)=>{if(!choices[i]||btn.querySelector('.choice-illustration'))return;const text=btn.textContent;btn.replaceChildren();btn.classList.add('story-choice');const pic=document.createElement('span');pic.className='choice-illustration';pic.innerHTML=token(choiceIcon(choices[i]));const label=document.createElement('span');label.textContent=text;btn.append(pic,label)});
+ art.classList.remove('story-transition');void art.offsetWidth;art.classList.add('story-transition');
+}
+new MutationObserver(()=>queueMicrotask(sceneExtras)).observe($('title'),{childList:true});sceneExtras();
+function momentIllustration(node,c,tone){
+ const color=tone==='shadow'?'#c49aef':tone==='danger'?'#ff9b6d':'#f6d58c';
+ const chosen=c[0].toLowerCase(), icon=choiceIcon(c);
+ const backdrop=locations[node]||locations.gate;
+ let subject='';
+ if(node==='mirror'){subject='<g transform="translate(320 45)"><ellipse cx="80" cy="80" rx="70" ry="78" fill="#6e587c" stroke="#bba375" stroke-width="5"/>'+(tone==='hero'?'<path class="moment-break" d="M80 5L65 65 95 85 55 120 80 155M65 65L20 35M95 85L150 65" stroke="#ffe3bb" stroke-width="4" fill="none"/>':'<ellipse class="moment-glow" cx="80" cy="80" rx="40" ry="59" fill="#b174cf"/>')+'</g>'}
+ else if(node==='yard'||node==='whispers'||node==='aftermath'||node==='battle'||node==='court'){subject='<g class="moment-character"><g transform="translate(275 30) scale(1.65)">'+dragonShape(node==='court'?'#72957b':tone==='shadow'?'#805399':'#b55939',color,node==='court')+'</g></g>';if(tone==='shadow'||tone==='danger')subject+='<g class="moment-effect" fill="'+color+'" opacity=".7"><path d="M502 115Q580 75 620 125Q570 105 630 160Q560 150 502 130Z"/></g>';else subject+='<circle class="moment-glow" cx="400" cy="130" r="86" fill="none" stroke="'+color+'" stroke-width="4"/>'}
+ else if(node==='tunnel'||node==='bridge'){subject=icon==='portal'?'<g class="moment-portal" fill="none" stroke="'+color+'" stroke-width="5"><ellipse cx="400" cy="125" rx="58" ry="95"/><ellipse cx="400" cy="125" rx="75" ry="83" stroke-dasharray="10 10"/></g><g transform="translate(340 80) scale(.65)">'+dragonShape('#82705c','#e4be83',true)+'</g>':'<g class="moment-character" transform="translate(320 30)"><path d="M0 140L160 115" stroke="#c69c69" stroke-width="13"/><circle cx="80" cy="85" r="16" fill="#d7ab83"/><path d="M80 100L80 140M80 110L53 126M80 110L106 123" stroke="#8299b4" stroke-width="12" stroke-linecap="round"/></g>'}
+ else if(node==='catacomb'||node==='chamber'){subject='<g transform="translate(345 45)"><path d="M55 0L108 55 85 145 55 170 25 145 2 55Z" fill="'+(tone==='shadow'?'#7946a1':'#b18b59')+'" stroke="'+color+'" stroke-width="4"/><path class="moment-break" d="M-50 40L48 100M65 110L155 165" stroke="#d3c8bd" stroke-width="8" stroke-dasharray="13 5" fill="none"/></g>'}
+ else {const image=token(icon,color).replace(/^<svg[^>]*>|<\/svg>$/g,'');subject='<g class="moment-effect"><g transform="translate(330 55) scale(1.4)">'+image+'</g></g>'}
+ const sparks=Array.from({length:25},(_,i)=>'<circle class="moment-particle" cx="'+((i*79+31)%800)+'" cy="'+((i*43+15)%245)+'" r="'+(1+i%3)+'" fill="'+color+'" style="animation-delay:-'+(i*.17)+'s"/>').join('');
+ return '<svg viewBox="0 0 800 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="momentSky" x2="0" y2="1"><stop stop-color="#151727"/><stop offset="1" stop-color="'+(tone==='shadow'?'#513363':tone==='danger'?'#793a35':'#766044')+'"/></linearGradient></defs><rect width="800" height="250" fill="url(#momentSky)"/><circle class="moment-glow" cx="400" cy="125" r="108" fill="'+color+'" opacity=".3"/><g opacity=".62">'+backdrop+'</g>'+subject+sparks+'</svg>'
+}
+function showStoryMoment(node,c,delta,msg,items){
+ const tone=delta[3]>0||c[3]==='Shadow Crown'?'shadow':delta[0]<0?'danger':delta[1]>0||delta[3]<0?'hero':['battle','storm','aftermath'].includes(node)?'danger':'neutral';
+ $('momentCard').dataset.tone=tone;$('momentKicker').textContent=tone==='shadow'?'The shadow grows':tone==='danger'?'A dangerous moment':tone==='hero'?'Courage changes the story':'Your choice changes the story';
+ $('momentTitle').textContent=c[0];$('momentResult').textContent=msg;$('momentArt').innerHTML=momentIllustration(node,c,tone);$('momentStats').replaceChildren();
+ const labels=['Health','Courage','Energy','Shadow'];delta.forEach((v,i)=>{if(!v)return;const p=document.createElement('span');p.textContent=labels[i]+' '+(v>0?'+':'')+v;if(i===3)p.className='shadow-change';$('momentStats').append(p)});for(const item of items){const p=document.createElement('span');p.textContent='Item collected: '+item;$('momentStats').append(p)}if(!$('momentStats').children.length){const p=document.createElement('span');p.textContent='No points changed';$('momentStats').append(p)}
+ $('storyMoment').hidden=false;document.querySelector('main').inert=true;document.body.style.overflow='hidden';$('momentContinue').focus();
+}
+function advanceStory(){if(!storyPending)return;const p=storyPending;storyPending=null;$('storyMoment').hidden=true;document.querySelector('main').inert=false;document.body.style.overflow='';render(p.next,p.msg);window.scrollTo({top:0,behavior:'auto'})}
+$('momentContinue').addEventListener('click',advanceStory);$('storyMoment').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();$('momentContinue').focus()}});
+
+(function(){
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let raf=0,filmToken=0,narration=false;
+const speak=t=>{if(narration&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.86;speechSynthesis.speak(u)}};
+$('narrationToggle').onclick=()=>{narration=!narration;$('narrationToggle').textContent='Narration: '+(narration?'on':'off');$('narrationToggle').setAttribute('aria-pressed',String(narration));if(!narration&&'speechSynthesis'in window)speechSynthesis.cancel()};
+if(!('speechSynthesis'in window))$('narrationToggle').disabled=true;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t, smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+function ellipse(g,x,y,rx,ry,fill){g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=fill;g.fill()}
+function poly(g,pts,fill,stroke){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.stroke()}}
+function line(g,pts,col,w=3){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.stroke()}
+function glow(g,x,y,r,col){const gr=g.createRadialGradient(x,y,1,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'transparent');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+const indoor=['tower','map','tunnel','crypt','library','mirror','chamber','pact','catacomb','spell','watch'];
+function landscape(g,id,t,dark){
+ const sky=g.createLinearGradient(0,0,0,450);sky.addColorStop(0,dark?'#100d24':'#1c2943');sky.addColorStop(.6,dark?'#56324f':'#6d6877');sky.addColorStop(1,dark?'#42232c':'#c29b6a');g.fillStyle=sky;g.fillRect(0,0,800,450);
+ glow(g,640,85,125,dark?'#9d568c66':'#ffe1a088');ellipse(g,640,85,30,30,dark?'#bda0c1':'#f5d59e');
+ for(let j=0;j<3;j++){const pts=[[0,450],[0,260-j*30]];for(let x=0;x<=840;x+=70)pts.push([x,220-j*36+Math.sin(x*.021+j*3)*45+Math.cos(x*.009+j)*20]);pts.push([800,450]);poly(g,pts,['#342d3a','#47404b','#54505e'][j]);}
+ if(indoor.includes(id)){
+ g.fillStyle='#272433';g.fillRect(0,0,800,80);for(let x=0;x<800;x+=105){g.fillStyle='#322c39';g.fillRect(x,0,32,320);g.fillStyle='#181a28';g.fillRect(x+33,80,65,235);g.strokeStyle='#61505a';g.strokeRect(x,0,32,320)}
+ for(let i=0;i<7;i++){g.strokeStyle='#4b414c';g.beginPath();g.ellipse(400,278,90+i*32,235+i*17,0,Math.PI,Math.PI*2);g.stroke()}
+ if(['tunnel','crypt','catacomb'].includes(id)){for(let i=0;i<7;i++){const x=45+i*118;poly(g,[[x,0],[x+45,0],[x+22,95+(i%3)*24]],'#151622')}}
+ if(id==='library'){for(const x of [40,610]){g.fillStyle='#563c35';g.fillRect(x,84,150,230);for(let row=0;row<3;row++){g.fillStyle='#91654b';g.fillRect(x,155+row*65,150,5);for(let k=0;k<8;k++){g.fillStyle=['#964b42','#586a79','#b2935e'][k%3];g.fillRect(x+7+k*17,113+row*65,12,41)}}}}
+ }else{for(const x of [30,660]){g.fillStyle='#262330';g.fillRect(x,135,110,220);for(let k=0;k<4;k++)g.fillRect(x+k*28,112,17,30);for(let y=170;y<300;y+=70){g.fillStyle='#c28c51';g.fillRect(x+45,y,12,24)}}}
+ const floor=g.createLinearGradient(0,305,0,450);floor.addColorStop(0,'#4b3d42');floor.addColorStop(1,'#191923');g.fillStyle=floor;g.fillRect(0,320,800,130);for(let i=0;i<7;i++)line(g,[[0,320+i*i*4],[800,320+i*i*4]],'#85706533',1);
+ for(let i=-4;i<=4;i++)line(g,[[400,320],[400+i*170,450]],'#85706533',1);
+ if(id==='bridge'||id==='tunnel'){poly(g,[[325,320],[458,320],[505,450],[280,450]],'#080b15');line(g,[[20,335],[322,335]],'#b28a60',14);line(g,[[460,335],[780,335]],'#b28a60',14)}
+ for(let i=0;i<28;i++){const x=(i*97+t*8)%860-30,y=70+(i*43)%250;ellipse(g,x,y,1.3,1.3,dark?'#b58acb88':'#f8d4a577')}
+}
+const people={Drake:['#b5835e','#593a2b','#527c50'],Rori:['#e6ae88','#a34e30','#a44436'],Griffith:['#dab89c','#c6c5b7','#405d79'],Maldred:['#bba0a7','#242033','#56365f'],Villager:['#d5a77b','#5e4838','#8b7456'],Guard:['#bda18c','#443b35','#637282']};
+function person(g,name,x,y,scale,t,walk,gesture){
+ const [skin,hair,robe]=people[name]||people.Drake;g.save();g.translate(x,y);g.scale(scale,scale);
+ ellipse(g,0,3,33,8,'#08091488');const swing=Math.sin(t*10)*walk*10;
+ line(g,[[-12,-32],[-14+swing,-7],[-19+swing,0]],'#403044',10);line(g,[[12,-32],[14-swing,-7],[19-swing,0]],'#403044',10);
+ poly(g,[[-19,-85],[19,-85],[32,-30],[-32,-30]],robe,'#221b2a');line(g,[[-24,-48],[24,-48]],'#b99762',4);
+ line(g,[[-18,-78],[-31,-55+gesture*15],[-40,-48-gesture*22]],robe,12);line(g,[[18,-78],[30,-57-gesture*18],[41,-48-gesture*28]],robe,12);
+ ellipse(g,-40,-48-gesture*22,6,7,skin);ellipse(g,41,-48-gesture*28,6,7,skin);
+ ellipse(g,0,-111,23,28,hair);ellipse(g,0,-108,18,23,skin);poly(g,[[-21,-118],[-11,-135],[11,-135],[23,-117],[8,-121],[-2,-114],[-11,-124]],hair);
+ if(name==='Maldred')poly(g,[[-26,-100],[-31,-128],[0,-148],[31,-128],[26,-100],[18,-126],[0,-137],[-18,-126]],robe);
+ if(name==='Griffith')poly(g,[[-15,-100],[0,-76],[15,-100],[0,-96]],hair);
+ ellipse(g,-7,-110,2,2,'#231d29');ellipse(g,7,-110,2,2,'#231d29');line(g,[[-5,-98],[0,-96+Math.sin(t*8)*gesture*2],[5,-98]],'#704b43',1.4);
+ g.restore();
+}
+function dragon(g,name,x,y,scale,t,flight,breath,dark,calm){
+ g.save();g.translate(x,y+Math.sin(t*3)*flight*12);g.scale(scale,scale);
+ const col=name==='Worm'?'#8b7555':name==='Young dragon'?'#71917a':name==='Four-headed dragon'?'#77608e':'#b95438', light=dark?'#c9a0ff':'#ffe3a0';
+ ellipse(g,0,8,67,10,'#08091488');g.lineCap='round';
+ g.beginPath();g.moveTo(-33,-29);g.quadraticCurveTo(-80,-20+Math.sin(t*3)*15,-106,-48);g.strokeStyle=col;g.lineWidth=14;g.stroke();
+ const flap=Math.sin(t*(flight?8:3))* (flight?36:9),w=name==='Worm'?28:91;
+ poly(g,[[-13,-55],[-w,-110-flap],[-w*.86,-43],[-w*.4,-60],[-9,-26]],col,'#412a35');poly(g,[[7,-54],[w,-100-flap],[w*.9,-40],[w*.4,-59],[13,-27]],col,'#412a35');
+ ellipse(g,0,-34,49,31,col);ellipse(g,15,-28,28,21,'#c4946b');
+ for(let i=0;i<4;i++){const lx=-34+i*22;line(g,[[lx,-25],[lx+Math.sin(t*8+i)*flight*8,-4],[lx+8,0]],col,12)}
+ const heads=name==='Four-headed dragon'?[-42,-12,18,48]:[33];
+ heads.forEach((hx,i)=>{const hy=-84+(name==='Four-headed dragon'?Math.abs(i-1.5)*10:0)+Math.sin(t*3+i)*4+(calm?9:0);line(g,[[hx*.5,-42],[hx,hy+10]],col,19);ellipse(g,hx+9,hy,21,14,col);poly(g,[[hx-8,hy-9],[hx-11,hy-25],[hx+1,hy-13],[hx+14,hy-11],[hx+23,hy-20],[hx+21,hy-4]],'#e0bc83');ellipse(g,hx+15,hy-3,3.2,3.2,light);line(g,[[hx+13,hy+6],[hx+27,hy+5+(breath?5:0)]],'#442837',2);
+ if(breath){for(let k=0;k<16;k++){const p=(k/16+t*.85)%1;const bx=hx+26+p*135,by=hy+4+Math.sin(k*3+t*6)*p*24;glow(g,bx,by,12+p*15,dark?'#b577fbaa':'#ffa344aa');ellipse(g,bx,by,5+p*7,3+p*4,dark?'#cc9aff':'#ffc269')}}});
+ g.restore();
+}
+function prop(g,id,t,p,dark,action){
+ const color=dark?'#c69bff':'#f8d38b';const x=400,y=245;
+ if(['mirror','pact','catacomb','chamber','spell','crypt','library','tower','map','watch'].includes(id)){
+ glow(g,x,y,125,dark?'#af69e966':'#f4c57e55');
+ if(id==='mirror'){ellipse(g,x,y-45,65,95,'#b18a57');ellipse(g,x,y-45,56,85,'#746187');if(action==='break'&&p>.45){const d=40*smooth((p-.45)*3);line(g,[[x,y-120],[x-12,y-50],[x+7,y-25],[x-20-d,y+30]],'#ffe5c5',4);line(g,[[x-12,y-50],[x-50-d,y-70]],'#ffe5c5',3)}}
+ else if(id==='catacomb'||id==='chamber'){poly(g,[[x,y-125],[x+50,y-65],[x+35,y+25],[x,y+55],[x-35,y+25],[x-50,y-65]],dark?'#72449a':'#a58abd',color);line(g,[[x,y-125],[x,y+55]],color,2);for(let i=0;i<7;i++){const dx=(i-3)*28+(action==='break'?smooth((p-.4)*2)*(i-3)*16:0);ellipse(g,x+dx,y+40,16,8,'#91838a')}}
+ else if(id==='tower'||id==='watch'){g.fillStyle='#493834';g.fillRect(x-55,y-110,110,170);g.strokeStyle='#b08a5a';g.strokeRect(x-55,y-110,110,170);if(action==='open'){g.fillStyle='#eed08d';g.fillRect(x-45,y-100,90*smooth(p),155)}else for(let i=-2;i<=2;i++)line(g,[[x+i*20,y-110],[x+i*20,y+55]],'#211c28',5)}
+ else if(id==='library'||id==='map'){poly(g,[[x-90,y-65],[x+85,y-75],[x+90,y+30],[x-85,y+40]],'#ccb17c','#80603e');for(let i=0;i<5;i++)line(g,[[x-70,y-45+i*15],[x+60,y-48+i*15]],'#694f44',2)}
+ else{g.strokeStyle=color;g.lineWidth=3;g.beginPath();g.arc(x,y-35,60+Math.sin(t*2)*5,0,7);g.stroke();poly(g,[[x,y-90],[x+45,y],[x-45,y]],'#70537655',color)}
+ }
+}
+function actionFor(id,c,tone){
+ const a=(c?.[0]||'').toLowerCase();
+ if(/teleport/.test(a))return 'portal';
+ if(/fly everyone/.test(a))return 'failed';
+ if(tone==='shadow')return 'shadow';
+ if(/free|break|refuse|trust|illusion/.test(a)&&['mirror','catacomb','pact','aftermath','crypt'].includes(id))return 'break';
+ if(['tower','watch'].includes(id))return 'open';
+ if(/help|protect|safe|calm|space|together|friend/.test(a))return 'help';
+ if(tone==='danger')return 'failed';
+ if(/fire|spell|magic|crystal/.test(a))return 'magic';
+ return 'walk';
+}
+function playFilm(host,id,choice,caption,tone,ending=false){
+ cancelAnimationFrame(raf);const token=++filmToken;host.replaceChildren();host.classList.add('film-active');
+ const wrap=document.createElement('div');wrap.id='filmPlayer';const canvas=document.createElement('canvas');canvas.width=800;canvas.height=450;canvas.setAttribute('aria-hidden','true');const cap=document.createElement('div');cap.id='filmCaption';cap.textContent=caption;const bar=document.createElement('div');bar.id='filmProgress';wrap.append(canvas,cap,bar);host.append(wrap);
+ const g=canvas.getContext('2d');if(!g)return;const start=performance.now(),duration=choice?7200:8000;const action=actionFor(id,choice,tone),dark=tone==='shadow'||(s.shadow>=5&&tone!=='hero'),names=castNames[id]||['Drake','Rori','Vulcan'];
+ speak(caption);
+ function frame(now){if(token!==filmToken||!host.isConnected||!wrap.isConnected)return;const t=reduce?3:(now-start)/1000,p=reduce?1:clamp((now-start)/duration),move=smooth(p*1.6),impact=smooth((p-.32)*2.3);
+ g.clearRect(0,0,800,450);g.save();
+ const zoom=1+move*.08;g.translate(400,225);g.scale(zoom,zoom);g.translate(-400,-225);
+ landscape(g,id,t,dark);prop(g,id,t,p,dark,action);
+ const humans=names.filter(n=>people[n]),dragons=names.filter(n=>!people[n]);
+ (humans.length?humans:['Drake']).slice(0,3).forEach((n,i)=>person(g,n,mix(95+i*75,205+i*45,move),365,.93,t,choice&&p<.65?1:0,impact));
+ const dnames=dragons.length?dragons:(['gate','storm','battle','aftermath','yard','whispers','court'].includes(id)?['Vulcan']:[]);
+ dnames.slice(0,2).forEach((n,i)=>{let x=565+i*95,y=350-i*17,flight=n!=='Worm'&&(['storm','battle','gate'].includes(id)||ending)?1:0;if(action==='portal'){x=mix(555,440,impact);flight=0}if(action==='help')x=mix(565,505,impact);if(ending&&tone==='hero'){x=mix(530,700,impact);y=mix(330,175,impact);flight=1}dragon(g,n,x,y,1.12,t,flight,choice&&impact>.3&&(action==='shadow'||action==='magic'||(action==='failed'&&id==='yard')),dark,action==='help'||action==='break')});
+ if(action==='portal'){const xx=mix(350,510,impact);glow(g,xx,245,125,'#70d4e999');g.save();g.translate(xx,245);g.rotate(t*.7);g.strokeStyle='#b0f3ed';g.lineWidth=5;g.beginPath();g.ellipse(0,0,48+impact*20,90,0,0,7);g.stroke();g.restore()}
+ if(choice&&['shadow','magic','help','break'].includes(action)){const col=dark?'#c17bf5':'#ffd68e';for(let i=0;i<34;i++){const q=(i/34+t*.4)%1,theta=i*2.4+t,rad=impact*(20+q*100);const xx=400+Math.cos(theta)*rad,yy=245+Math.sin(theta)*rad*.7;glow(g,xx,yy,7,col+'77');ellipse(g,xx,yy,2.4,2.4,col)}}
+ if(action==='failed'&&choice){for(let i=0;i<10;i++){const q=(t*.6+i*.13)%1;ellipse(g,320+i*15,300+q*60,3,3,'#bd957b')}}
+ g.restore();bar.style.width=(p*100)+'%';if(p<1&&!reduce)raf=requestAnimationFrame(frame);
+ }frame(start);
+}
+const oldShow=showStoryMoment;
+showStoryMoment=function(node,c,delta,msg,items){oldShow(node,c,delta,msg,items);const tone=$('momentCard').dataset.tone;playFilm($('momentArt'),node,c,msg,tone)};
+$('momentContinue').addEventListener('click',()=>{cancelAnimationFrame(raf);filmToken++;if('speechSynthesis'in window)speechSynthesis.cancel()},true);
+$('playChapter').onclick=()=>{if(!s.node||s.node==='end')return;const a=scenes[s.node];if(!a)return;const art=$('art');const old=art.querySelector('.chapter-film');if(old){old.remove();cancelAnimationFrame(raf);filmToken++;return}const h=document.createElement('div');h.className='chapter-film';h.style.cssText='position:absolute;inset:0;z-index:9';art.append(h);playFilm(h,s.node,null,a.text,s.shadow>=5?'shadow':'neutral')};
+new MutationObserver(()=>{$('playChapter').disabled=!s.node||s.node==='end';if(s.node==='end'){const art=$('art');if(art.querySelector('.final-film'))return;const h=document.createElement('div');h.className='final-film';h.style.cssText='position:absolute;inset:0;z-index:9';art.append(h);const kind=art.dataset.ending;playFilm(h,'aftermath',{0:'Final outcome'},$('title').textContent,kind==='crown'||kind==='cost'?'shadow':kind==='legend'?'hero':'neutral',true)}}).observe($('title'),{childList:true});
+$('playChapter').disabled=!s.node;
+})();
+
+(function(){
+const back='<svg viewBox="0 0 150 190" aria-hidden="true"><defs><radialGradient id="backGold"><stop stop-color="#ffe1a0"/><stop offset="1" stop-color="#977143"/></radialGradient></defs><rect x="7" y="7" width="136" height="176" rx="10" fill="#1c1727" stroke="#b9945a"/><path d="M15 40L40 15M110 15L135 40M15 150L40 175M110 175L135 150" stroke="#c2a16b" stroke-width="2"/><ellipse cx="75" cy="95" rx="52" ry="62" stroke="#bb9861" fill="none" stroke-width="2"/><ellipse cx="75" cy="95" rx="44" ry="54" stroke="#bb9861" fill="none" stroke-dasharray="2 5"/><path d="M75 47Q116 54 111 88Q105 108 83 114Q62 122 70 140Q41 125 51 105Q56 93 81 84Q95 72 80 65L65 77 53 70 63 59 57 45 75 54Z" fill="url(#backGold)"/><path d="M75 104L39 72 48 103 31 118 64 117M86 92L120 67 111 98 126 109 98 111" fill="#99774c" stroke="#e0c18a"/><circle cx="79" cy="66" r="2" fill="#241829"/><path d="M75 20L81 29 75 38 69 29ZM75 152L81 161 75 170 69 161Z" fill="#e2c17d"/></svg>';
+const palettes={shadow:['#21152e','#875ca1'],fire:['#361c25','#bc6744'],portal:['#172a3e','#508d99'],dragon:['#35222b','#a37045'],gem:['#26253f','#7265a6'],shield:['#26323b','#9d854e'],path:['#252f3b','#826d54']};
+function cardArt(node,choice){
+const k=choiceIcon(choice),[a,b]=palettes[k]||palettes.path;
+const base=locations[node]||locations.gate;
+let subject=token(k).replace(/^<svg[^>]*>|<\/svg>$/g,'').replace(/<rect[^>]*\/>/,'');
+return '<svg viewBox="0 0 800 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="800" height="250" fill="'+a+'"/><circle cx="400" cy="102" r="115" fill="'+b+'" opacity=".4"/><path d="M0 205L100 90 245 180 340 95 510 190 650 70 800 190V250H0Z" fill="#111522" opacity=".8"/><g opacity=".75">'+base+'</g><g transform="translate(345 57) scale(1.1)">'+subject+'</g>'+Array.from({length:24},(_,i)=>'<circle cx="'+(i*83%800)+'" cy="'+(i*47%250)+'" r="'+(1+i%2)+'" fill="#efd2a1" opacity=".5"/>').join('')+'</svg>';
+}
+let lastNode=null;
+function deal(){
+const id=s.node;if(!id||id==='end')return;
+const scene=scenes[id];if(!scene)return;
+Array.from($('choices').children).forEach((btn,i)=>{
+if(!scene.choices[i]||btn.classList.contains('deck-choice'))return;
+const choice=scene.choices[i],label=btn.textContent.trim();
+btn.replaceChildren();btn.classList.remove('story-choice');btn.classList.add('deck-choice');btn.style.setProperty('--card-index',i);btn.setAttribute('aria-label',label);
+const inner=document.createElement('span');inner.className='deck-inner';
+const rear=document.createElement('span');rear.className='deck-face deck-back';rear.innerHTML=back;
+const front=document.createElement('span');front.className='deck-face deck-front';
+const art=document.createElement('span');art.className='deck-art';art.innerHTML=cardArt(id,choice);
+const num=document.createElement('span');num.className='deck-num';num.textContent='CHOICE '+String.fromCharCode(65+i);
+const text=document.createElement('span');text.className='deck-label';text.textContent=choice[0]+(choice[5]&&!s.items.includes(choice[5])?' (Requires '+choice[5]+')':'');
+front.append(art,num,text);inner.append(rear,front);btn.append(inner);
+const original=btn.onclick;btn.onclick=()=>{if(storyPending||btn.disabled)return;btn.classList.add('chosen');original()};
+setTimeout(()=>btn.classList.add('dealt'),matchMedia('(prefers-reduced-motion: reduce)').matches?0:270+i*150)
+});
+}
+const priorStats=stats;
+stats=function(){priorStats();const inv=$('inventory');inv.replaceChildren();const title=document.createElement('span');title.textContent='Relics:';inv.append(title);if(!s.items.length){inv.append(' None yet');return}for(const item of s.items){const r=document.createElement('span');r.className='relic';r.innerHTML=token(/shadow|crown/i.test(item)?'shadow':/shield|oath/i.test(item)?'shield':/dragon/i.test(item)?'dragon':'gem');const label=document.createElement('span');label.textContent=item;r.append(label);inv.append(r)}};
+const priorShow=showStoryMoment;
+showStoryMoment=function(node,ch,delta,msg,items){priorShow(node,ch,delta,msg,items);const card=$('momentCard');card.classList.remove('cinematic-reveal');void card.offsetWidth;card.classList.add('cinematic-reveal');stats()};
+new MutationObserver(()=>queueMicrotask(deal)).observe($('title'),{childList:true});deal();stats();
+})();
+</script></body></html>
